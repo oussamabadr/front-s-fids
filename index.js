@@ -85,17 +85,33 @@ cssStyleSheet.replaceSync(
 );
 
 
+const createToggleEl = () => {
+  const labelTdEl = document.createElement('td');
+  const labelEl = document.createElement('label');
+  labelEl.classList.add('toggle')
+
+  const checkboxEl = document.createElement('input')
+  checkboxEl.type = 'checkbox'
+  checkboxEl.id = 'btnToggle'
+  labelEl.appendChild(checkboxEl);
+
+  const spanEl = document.createElement('span')
+  spanEl.classList.add('slider')
+  labelEl.appendChild(spanEl);
+
+  labelTdEl.appendChild(labelEl)
+
+  labelTdEl.style.textAlign = 'center'
+
+  return labelTdEl;
+}
+
 function addDisclaimer() {
   const timeUpdateDiv = document.getElementsByClassName('Fids_fids__time__scfQ8')[0];
   const disclaimerDiv = document.createElement('div')
   disclaimerDiv.classList.add('disclaimer')
   disclaimerDiv.textContent = "Unofficial Version of Keflavik FID Departure"
 
-  disclaimerDiv.innerHTML += `
-  <label class="toggle">
-  <input type="checkbox" id="btnToggle" name="btnToggle" />
-  <span class="slider"></span>
-</label>`
   timeUpdateDiv.after(disclaimerDiv)
 }
 
@@ -104,31 +120,50 @@ addDisclaimer();
 const departureTableRows = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1]
   .getElementsByTagName('Table')[0].getElementsByTagName('tr');
 
-(function () {
-  // addCommentColumn
-  const header = document.createElement('th');
-  header.textContent = 'Comment'
-  departureTableElement.getElementsByTagName("tr")[0].appendChild(header)
+
+function createCommentElement() {
+  const commentTd = document.createElement('td');
+  const textArea = document.createElement('textarea');
+  commentTd.appendChild(textArea);
+
+  commentTd.style.textAlign = 'center'
+  return commentTd;
+}
+
+(function addCommentColumn() {
+  const columnTitleTh = document.createElement('th');
+  columnTitleTh.textContent = 'Comment'
+  columnTitleTh.style.textAlign = 'center'
+
+  departureTableElement.getElementsByTagName("tr")[0].appendChild(columnTitleTh)
 
   const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
   const dataRowElements = tbodyElement.getElementsByTagName('tr');
 
-
   for (const row of dataRowElements) {
-    const commentTd = document.createElement('td');
-    const textArea = document.createElement('textarea');
-    commentTd.appendChild(textArea);
-    row.appendChild(commentTd)
+    row.appendChild(createCommentElement())
   }
 })();
 
+const destinationColumnIndex = 4;
 
+(function addSelectedPassengerFlagColumn() {
+  const selectedTh = document.createElement('th');
+  selectedTh.textContent = 'Has selected passenger?'
+  selectedTh.style.textAlign = 'center';
+  departureTableElement.getElementsByTagName('th')[destinationColumnIndex].after(selectedTh)
+
+  const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
+  const dataRowElements = tbodyElement.getElementsByTagName('tr');
+
+  for (const row of dataRowElements) {
+    row.getElementsByTagName('td')[destinationColumnIndex].after(createToggleEl())
+  }
+})();
 
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, cssStyleSheet]
 
 arrivalTableElement.classList.add('undesiredElement')
-
-
 
 const usAndCanadaFlightRegex = /FI[68]\d{2}/i
 
@@ -136,7 +171,7 @@ const headerColumns = departureTableRows[0].getElementsByTagName('th')
 headerColumns[1].classList.add('undesiredElement');
 headerColumns[2].classList.add('undesiredElement');
 headerColumns[3].classList.add('undesiredElement');
-headerColumns[8].classList.add('undesiredElement');
+headerColumns[9].classList.add('undesiredElement');
 
 for (const row of departureTableRows) {
   if (row.getElementsByTagName('td').length === 0) {
@@ -154,7 +189,6 @@ for (const row of departureTableRows) {
     row.getElementsByTagName('td')[1].classList.add('undesiredElement');
     row.getElementsByTagName('td')[2].classList.add('undesiredElement');
     row.getElementsByTagName('td')[3].classList.add('undesiredElement');
-    row.getElementsByTagName('td')[8].classList.add('undesiredElement');
+    row.getElementsByTagName('td')[9].classList.add('undesiredElement');
   }
-
 }
