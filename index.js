@@ -6,11 +6,23 @@ const departureTableElement = document.getElementsByClassName('Fids_fids__table_
 cssStyleSheet.replaceSync(
   `
     .undesiredElement {
-      display: none !important
+      display: none !important;
     }
 
-    .Table_table__DMjFH.Table_table__DMjFH tr:hover td{
-      background-color: greenyellow !important;
+    .Table_table__DMjFH.Table_table__DMjFH tr:hover td {
+      background-color: greenyellow;
+      transition:
+        background-color 300ms linear,
+    }
+
+    .Table_table__DMjFH.Table_table__DMjFH tr:hover td:first-child {
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+    }
+
+    .Table_table__DMjFH.Table_table__DMjFH tr:hover td:last-child {
+      border-top-right-radius: 10px;
+      border-bottom-right-radius: 10px;
     }
 
     textarea {
@@ -22,14 +34,28 @@ cssStyleSheet.replaceSync(
 
     .Table_table__DMjFH th {
       font-size: 20px;
+      text-align: center
     }
 
     .Table_table__DMjFH td {
       font-size: 17px;
+      text-align: center
     }
 
     .Table_table__DMjFH caption {
       font-size: 25px;
+    }
+
+    table thead {
+      background-color: black;
+    }
+
+    table thead th {
+      color: #d6dbe5 !important;
+    }
+
+    table tr {
+      border-color: #ada7a7 !important;
     }
 
     .disclaimer {
@@ -85,7 +111,7 @@ cssStyleSheet.replaceSync(
 );
 
 
-const createToggleEl = () => {
+const createToggleEl = (row) => {
   const labelTdEl = document.createElement('td');
   const labelEl = document.createElement('label');
   labelEl.classList.add('toggle')
@@ -93,6 +119,7 @@ const createToggleEl = () => {
   const checkboxEl = document.createElement('input')
   checkboxEl.type = 'checkbox'
   checkboxEl.id = 'btnToggle'
+
   labelEl.appendChild(checkboxEl);
 
   const spanEl = document.createElement('span')
@@ -101,7 +128,15 @@ const createToggleEl = () => {
 
   labelTdEl.appendChild(labelEl)
 
-  labelTdEl.style.textAlign = 'center'
+  //labelTdEl.style.textAlign = 'center'
+
+  checkboxEl.onchange = function (event) {
+    if (event.target.checked) {
+      labelTdEl.parentElement.style.backgroundColor = 'navajowhite'
+    } else {
+      labelTdEl.parentElement.style.backgroundColor = 'transparent'
+    }
+  }
 
   return labelTdEl;
 }
@@ -110,7 +145,20 @@ function addDisclaimer() {
   const timeUpdateDiv = document.getElementsByClassName('Fids_fids__time__scfQ8')[0];
   const disclaimerDiv = document.createElement('div')
   disclaimerDiv.classList.add('disclaimer')
-  disclaimerDiv.textContent = "Unofficial Version of Keflavik FID Departure"
+  const disclaimerSpan1 = document.createElement('span')
+  disclaimerSpan1.textContent = "Unofficial Version of"
+
+  const disclaimerSpan2 = document.createElement('span')
+  const linkFidsEl = document.createElement('a')
+  linkFidsEl.href = 'https://www.kefairport.is/fids'
+  linkFidsEl.target = '_blank'
+  linkFidsEl.textContent = "Keflavik Airport FIDs Departures↗"
+  linkFidsEl.title = 'Open the official Keflavik Airport Fids'
+  linkFidsEl.style.textDecoration = 'underline'
+  disclaimerSpan2.textContent = ' '
+  disclaimerSpan2.append(linkFidsEl);
+
+  disclaimerDiv.append(disclaimerSpan1, disclaimerSpan2);
 
   timeUpdateDiv.after(disclaimerDiv)
 }
@@ -125,8 +173,6 @@ function createCommentElement() {
   const commentTd = document.createElement('td');
   const textArea = document.createElement('textarea');
   commentTd.appendChild(textArea);
-
-  commentTd.style.textAlign = 'center'
   return commentTd;
 }
 
@@ -149,7 +195,7 @@ const destinationColumnIndex = 4;
 
 (function addSelectedPassengerFlagColumn() {
   const selectedTh = document.createElement('th');
-  selectedTh.textContent = 'Has selected passenger?'
+  selectedTh.textContent = 'Has selected passengers?'
   selectedTh.style.textAlign = 'center';
   departureTableElement.getElementsByTagName('th')[destinationColumnIndex].after(selectedTh)
 
@@ -157,7 +203,8 @@ const destinationColumnIndex = 4;
   const dataRowElements = tbodyElement.getElementsByTagName('tr');
 
   for (const row of dataRowElements) {
-    row.getElementsByTagName('td')[destinationColumnIndex].after(createToggleEl())
+    const toggleEl = createToggleEl(row);
+    row.getElementsByTagName('td')[destinationColumnIndex].after(toggleEl);
   }
 })();
 
@@ -185,7 +232,7 @@ for (const row of departureTableRows) {
     row.classList.add('undesiredElement')
   } else {
     row.style.backgroundColor = 'transparent'
-    flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Live Track ✈️'> ${flightNumber} ↗️</a>`
+    flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Live Track ✈️ (If departed)'> ${flightNumber} ↗️</a>`
     row.getElementsByTagName('td')[1].classList.add('undesiredElement');
     row.getElementsByTagName('td')[2].classList.add('undesiredElement');
     row.getElementsByTagName('td')[3].classList.add('undesiredElement');
