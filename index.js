@@ -10,7 +10,7 @@ cssStyleSheet.replaceSync(
     }
 
     .Table_table__DMjFH.Table_table__DMjFH tr:hover td {
-      background-color: greenyellow;
+      background-color: skyblue;
       transition:
         background-color 300ms linear,
     }
@@ -63,6 +63,7 @@ cssStyleSheet.replaceSync(
       font-size: 30px;
       font-weight: bold;
       font-family: sans-serif;
+      margin-bottom: 15px;
     }
 
     .toggle {
@@ -107,6 +108,15 @@ cssStyleSheet.replaceSync(
     input:checked + .slider:before {
       transform: translateX(26px);
     }
+
+    .flightsStatistic {
+      font-size: 18px;
+      font-family: sans-serif;
+    }
+
+    .zone {
+      font-weight: bold;
+    }
   `
 );
 
@@ -127,8 +137,6 @@ const createToggleEl = (row) => {
   labelEl.appendChild(spanEl);
 
   labelTdEl.appendChild(labelEl)
-
-  //labelTdEl.style.textAlign = 'center'
 
   checkboxEl.onchange = function (event) {
     if (event.target.checked) {
@@ -191,9 +199,8 @@ function createCommentElement() {
   }
 })();
 
-const destinationColumnIndex = 4;
-
 (function addSelectedPassengerFlagColumn() {
+  const destinationColumnIndex = 4;
   const selectedTh = document.createElement('th');
   selectedTh.textContent = 'Has selected passengers?'
   selectedTh.style.textAlign = 'center';
@@ -220,12 +227,29 @@ headerColumns[2].classList.add('undesiredElement');
 headerColumns[3].classList.add('undesiredElement');
 headerColumns[9].classList.add('undesiredElement');
 
+const zoneGates = {
+  zone2: (gate) => /D2([1-3]|2b)$/i.test(gate),
+  zone3: (gate) => /D3[1-9]$/i.test(gate),
+  zone4: (gate) => /D2[4-9]$/i.test(gate),
+}
+
+const zoneFlightsCount = {
+  zone2: 0,
+  zone3: 0,
+  zone4: 0,
+}
+
+let firstFlightSTD, lastFlightSTD = ''
+
+
 for (const row of departureTableRows) {
-  if (row.getElementsByTagName('td').length === 0) {
+
+  const columnsTds = row.getElementsByTagName('td');
+  if (columnsTds.length === 0) {
     continue;
   }
 
-  const flightNumberTd = row.getElementsByTagName('td')[0]
+  const flightNumberTd = columnsTds[0]
   const flightNumber = flightNumberTd.textContent
 
   if (!usAndCanadaFlightRegex.test(flightNumber)) {
@@ -233,9 +257,38 @@ for (const row of departureTableRows) {
   } else {
     row.style.backgroundColor = 'transparent'
     flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Live Track ✈️ (If departed)'> ${flightNumber} ↗️</a>`
-    row.getElementsByTagName('td')[1].classList.add('undesiredElement');
-    row.getElementsByTagName('td')[2].classList.add('undesiredElement');
-    row.getElementsByTagName('td')[3].classList.add('undesiredElement');
-    row.getElementsByTagName('td')[9].classList.add('undesiredElement');
+    columnsTds[1].classList.add('undesiredElement');
+    columnsTds[2].classList.add('undesiredElement');
+    columnsTds[3].classList.add('undesiredElement');
+    columnsTds[9].classList.add('undesiredElement');
+
+    if (zoneGates.zone2(columnsTds[10].textContent)) {
+      zoneFlightsCount.zone2++
+    } else if (zoneGates.zone3(columnsTds[10].textContent)) {
+      zoneFlightsCount.zone3++
+    } else if (zoneGates.zone4(columnsTds[10].textContent)) {
+      zoneFlightsCount.zone4++
+    }
+
+    if (!firstFlightSTD) {
+      firstFlightSTD = columnsTds[6].textContent
+    } else if (firstFlightSTD > columnsTds[6].textContent) {
+      firstFlightSTD = columnsTds[6].textContent;
+    }
+
+    if (!lastFlightSTD) {
+      lastFlightSTD = columnsTds[6].textContent
+    } else if (lastFlightSTD < columnsTds[6].textContent) {
+      lastFlightSTD = columnsTds[6].textContent;
+    }
   }
 }
+
+const departureCaptionEl = document.getElementsByTagName('table')[1].getElementsByTagName('caption')[0];
+
+const flightsStatisticSpan = document.createElement('span');
+flightsStatisticSpan.classList.add('flightsStatistic')
+flightsStatisticSpan.innerHTML = ` ── 🕒 •<span class='zone'>First STD:</span> ${firstFlightSTD} | •<span class='zone'>Last STD:</span> ${lastFlightSTD} ──📍 •<span class='zone'>Zone 2:</span> ${zoneFlightsCount.zone2} flights | •<span class='zone'>Zone 3:</span> ${zoneFlightsCount.zone3} flights | •<span class='zone'>Zone 4:</span> ${zoneFlightsCount.zone4} flights`
+
+departureCaptionEl.textContent = 'US/Canada Departures'
+departureCaptionEl.appendChild(flightsStatisticSpan);
