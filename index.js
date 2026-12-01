@@ -117,11 +117,35 @@ cssStyleSheet.replaceSync(
     .zone {
       font-weight: bold;
     }
+
+    .zoneDiv {
+      text-align: right;
+    }
+
+    .zoneButton {
+      border: 2px solid;
+      background-color: #757475e3;
+      color: #fffdfd;
+      padding: 10px 10px;
+      font-weight: 600;
+      font-family: sans-serif;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: box-shadow 0.2s ease-in;
+    }
+
+    .zoneButton:hover {
+      box-shadow: #0037ad47 0px 0px 21px 0px;
+    }
+
+    .zoneButton:active {
+      box-shadow: 0 0 0 0 transparent;
+      background-color: #555555;
+    }
   `
 );
 
-
-const createToggleEl = (row) => {
+const createToggleEl = () => {
   const labelTdEl = document.createElement('td');
   const labelEl = document.createElement('label');
   labelEl.classList.add('toggle')
@@ -149,7 +173,7 @@ const createToggleEl = (row) => {
   return labelTdEl;
 }
 
-function addDisclaimer() {
+(function addDisclaimer() {
   const timeUpdateDiv = document.getElementsByClassName('Fids_fids__time__scfQ8')[0];
   const disclaimerDiv = document.createElement('div')
   disclaimerDiv.classList.add('disclaimer')
@@ -169,9 +193,23 @@ function addDisclaimer() {
   disclaimerDiv.append(disclaimerSpan1, disclaimerSpan2);
 
   timeUpdateDiv.after(disclaimerDiv)
+})()
+
+function addZoneAssignmentButton() {
+  const zoneButton = document.createElement('button');
+  zoneButton.type = 'button';
+  zoneButton.textContent = 'Zone Assignment'
+  zoneButton.classList.add('zoneButton');
+
+  const zoneDiv = document.createElement('div');
+  zoneDiv.classList.add('zoneDiv');
+  zoneDiv.appendChild(zoneButton);
+
+  const disclaimerDiv = document.getElementsByClassName('disclaimer')[0];
+  disclaimerDiv.after(zoneDiv);
 }
 
-addDisclaimer();
+addZoneAssignmentButton();
 
 const departureTableRows = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1]
   .getElementsByTagName('Table')[0].getElementsByTagName('tr');
@@ -210,7 +248,7 @@ function createCommentElement() {
   const dataRowElements = tbodyElement.getElementsByTagName('tr');
 
   for (const row of dataRowElements) {
-    const toggleEl = createToggleEl(row);
+    const toggleEl = createToggleEl();
     row.getElementsByTagName('td')[destinationColumnIndex].after(toggleEl);
   }
 })();
@@ -288,7 +326,7 @@ const departureCaptionEl = document.getElementsByTagName('table')[1].getElements
 
 const flightsStatisticSpan = document.createElement('span');
 flightsStatisticSpan.classList.add('flightsStatistic')
-flightsStatisticSpan.innerHTML = ` ── 🕒 •<span class='zone'>First STD:</span> ${firstFlightSTD} | •<span class='zone'>Last STD:</span> ${lastFlightSTD} ──📍 •<span class='zone'>Zone 2:</span> ${zoneFlightsCount.zone2} flights | •<span class='zone'>Zone 3:</span> ${zoneFlightsCount.zone3} flights | •<span class='zone'>Zone 4:</span> ${zoneFlightsCount.zone4} flights`
+flightsStatisticSpan.innerHTML = ` ──── 🕒 •<span class='zone'>First STD:</span> ${firstFlightSTD} | •<span class='zone'>Last STD:</span> ${lastFlightSTD} ──📍•<span class='zone'>Zone 2:</span> ${zoneFlightsCount.zone2} flights | •<span class='zone'>Zone 3:</span> ${zoneFlightsCount.zone3} flights | •<span class='zone'>Zone 4:</span> ${zoneFlightsCount.zone4} flights`
 
 departureCaptionEl.textContent = 'US/Canada Departures'
 departureCaptionEl.appendChild(flightsStatisticSpan);

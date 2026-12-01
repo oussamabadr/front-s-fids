@@ -2,3 +2,7 @@ tr:hover {
   background-color: lawngreen;
   cursor: pointer;
 }
+
+button:active {
+  font-size: 13px;
+}
