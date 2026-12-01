@@ -195,7 +195,6 @@ const createToggleEl = () => {
   timeUpdateDiv.after(disclaimerDiv)
 })()
 
-
 const zoneGates = {
   zone2: (gate) => /D2([1-3]|2b)$/i.test(gate),
   zone3: (gate) => /D3[1-9]$/i.test(gate),
@@ -204,9 +203,15 @@ const zoneGates = {
 
 function addZoneAssignmentColumn() {
   const afterColumnIndex = 10;
-  const selectedTh = document.createElement('th');
-  selectedTh.textContent = 'Assignment'
-  departureTableElement.getElementsByTagName('th')[afterColumnIndex].after(selectedTh)
+
+  const headersTh = departureTableElement.getElementsByTagName('th');
+
+  const zoneAlreadyAssigned = Array.from(headersTh).some(thEl => thEl.textContent === 'Assignment')
+  if (!zoneAlreadyAssigned) {
+    const selectedTh = document.createElement('th');
+    selectedTh.textContent = 'Assignment'
+    headersTh[afterColumnIndex].after(selectedTh)
+  }
 
   const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
   const dataRowElements = tbodyElement.getElementsByTagName('tr');
@@ -223,8 +228,13 @@ function addZoneAssignmentColumn() {
       labelTdEl.textContent = zoneAssignmentInfo.zone4.join(', ');
     }
 
+    if (zoneAlreadyAssigned) {
+      columnsTd[afterColumnIndex + 1].remove();
+    }
+
     columnsTd[afterColumnIndex].after(labelTdEl);
   }
+
 };
 
 const zoneAssignmentInfo = {
