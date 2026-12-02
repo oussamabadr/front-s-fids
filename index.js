@@ -142,32 +142,41 @@ cssStyleSheet.replaceSync(
   `
 );
 
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, cssStyleSheet];
+
 const arrivalTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[0];
 const departureTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1];
 
 
+/**
+ * Disclaimer Module
+ */
+const disclaimerModule = {
+  addDisclaimer() {
+    const timeUpdateDiv = document.getElementsByClassName('Fids_fids__time__scfQ8')[0];
+    const disclaimerDiv = document.createElement('div')
+    disclaimerDiv.classList.add('disclaimer')
+    const disclaimerSpan1 = document.createElement('span')
+    disclaimerSpan1.textContent = "Unofficial Version of"
 
-(function addDisclaimer() {
-  const timeUpdateDiv = document.getElementsByClassName('Fids_fids__time__scfQ8')[0];
-  const disclaimerDiv = document.createElement('div')
-  disclaimerDiv.classList.add('disclaimer')
-  const disclaimerSpan1 = document.createElement('span')
-  disclaimerSpan1.textContent = "Unofficial Version of"
+    const disclaimerSpan2 = document.createElement('span')
+    const linkFidsEl = document.createElement('a')
+    linkFidsEl.href = 'https://www.kefairport.is/fids'
+    linkFidsEl.target = '_blank'
+    linkFidsEl.textContent = "Keflavik Airport FIDs Departures↗"
+    linkFidsEl.title = 'Open the official Keflavik Airport Fids'
+    linkFidsEl.style.textDecoration = 'underline'
+    disclaimerSpan2.textContent = ' '
+    disclaimerSpan2.append(linkFidsEl);
 
-  const disclaimerSpan2 = document.createElement('span')
-  const linkFidsEl = document.createElement('a')
-  linkFidsEl.href = 'https://www.kefairport.is/fids'
-  linkFidsEl.target = '_blank'
-  linkFidsEl.textContent = "Keflavik Airport FIDs Departures↗"
-  linkFidsEl.title = 'Open the official Keflavik Airport Fids'
-  linkFidsEl.style.textDecoration = 'underline'
-  disclaimerSpan2.textContent = ' '
-  disclaimerSpan2.append(linkFidsEl);
+    disclaimerDiv.append(disclaimerSpan1, disclaimerSpan2);
 
-  disclaimerDiv.append(disclaimerSpan1, disclaimerSpan2);
+    timeUpdateDiv.after(disclaimerDiv)
+  }
+};
 
-  timeUpdateDiv.after(disclaimerDiv)
-})()
+disclaimerModule.addDisclaimer();
+
 
 const zoneGates = {
   zone2: (gate) => /D2([1-3]|2b)$/i.test(gate),
@@ -175,8 +184,10 @@ const zoneGates = {
   zone4: (gate) => /D2[4-9]$/i.test(gate),
 };
 
-
-const zoneAssignment = {
+/**
+ * Zone Assignment module
+ */
+const zoneAssignmentModule = {
   zoneAssignmentInfo: {
     zone1: [],
     zone2: [],
@@ -252,75 +263,89 @@ const zoneAssignment = {
   }
 };
 
-zoneAssignment.addZoneAssignmentButton();
-
-function createCommentElement() {
-  const commentTd = document.createElement('td');
-  const textArea = document.createElement('textarea');
-  commentTd.appendChild(textArea);
-  return commentTd;
-}
-
-(function addCommentColumn() {
-  const columnTitleTh = document.createElement('th');
-  columnTitleTh.textContent = 'Comment'
-
-  departureTableElement.getElementsByTagName("tr")[0].appendChild(columnTitleTh)
-
-  const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
-  const dataRowElements = tbodyElement.getElementsByTagName('tr');
-
-  for (const row of dataRowElements) {
-    row.appendChild(createCommentElement())
-  }
-})();
+zoneAssignmentModule.addZoneAssignmentButton();
 
 
-const createToggleEl = () => {
-  const labelTdEl = document.createElement('td');
-  const labelEl = document.createElement('label');
-  labelEl.classList.add('toggle')
+/**
+ * Comment column module
+ */
+const commentColumnModule = {
+  createCommentElement() {
+    const commentTd = document.createElement('td');
+    const textArea = document.createElement('textarea');
+    commentTd.appendChild(textArea);
+    return commentTd;
+  },
+  addCommentColumn() {
+    const columnTitleTh = document.createElement('th');
+    columnTitleTh.textContent = 'Comment'
 
-  const checkboxEl = document.createElement('input')
-  checkboxEl.type = 'checkbox'
-  checkboxEl.id = 'btnToggle'
+    departureTableElement.getElementsByTagName("tr")[0].appendChild(columnTitleTh)
 
-  labelEl.appendChild(checkboxEl);
+    const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
+    const dataRowElements = tbodyElement.getElementsByTagName('tr');
 
-  const spanEl = document.createElement('span')
-  spanEl.classList.add('slider')
-  labelEl.appendChild(spanEl);
-
-  labelTdEl.appendChild(labelEl)
-
-  checkboxEl.onchange = function (event) {
-    if (event.target.checked) {
-      labelTdEl.parentElement.style.backgroundColor = 'navajowhite'
-    } else {
-      labelTdEl.parentElement.style.backgroundColor = 'transparent'
+    for (const row of dataRowElements) {
+      row.appendChild(this.createCommentElement())
     }
   }
-
-  return labelTdEl;
 }
 
-(function addSelectedPassengerFlagColumn() {
-  const destinationColumnIndex = 4;
-  const selectedTh = document.createElement('th');
-  selectedTh.textContent = 'Has selected passengers?'
-  departureTableElement.getElementsByTagName('th')[destinationColumnIndex].after(selectedTh)
+commentColumnModule.addCommentColumn();
 
-  const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
-  const dataRowElements = tbodyElement.getElementsByTagName('tr');
 
-  for (const row of dataRowElements) {
-    const toggleEl = createToggleEl();
-    row.getElementsByTagName('td')[destinationColumnIndex].after(toggleEl);
+/**
+ * Selected Passenger Module
+ */
+const selectedPassengerModule = {
+  createToggleEl() {
+    const labelTdEl = document.createElement('td');
+    const labelEl = document.createElement('label');
+    labelEl.classList.add('toggle')
+
+    const checkboxEl = document.createElement('input')
+    checkboxEl.type = 'checkbox'
+    checkboxEl.id = 'btnToggle'
+
+    labelEl.appendChild(checkboxEl);
+
+    const spanEl = document.createElement('span')
+    spanEl.classList.add('slider')
+    labelEl.appendChild(spanEl);
+
+    labelTdEl.appendChild(labelEl)
+
+    checkboxEl.onchange = function (event) {
+      if (event.target.checked) {
+        labelTdEl.parentElement.style.backgroundColor = 'navajowhite'
+      } else {
+        labelTdEl.parentElement.style.backgroundColor = 'transparent'
+      }
+    }
+
+    return labelTdEl;
+  },
+  addSelectedPassengerFlagColumn() {
+    const destinationColumnIndex = 4;
+    const selectedTh = document.createElement('th');
+    selectedTh.textContent = 'Has selected passengers?'
+    departureTableElement.getElementsByTagName('th')[destinationColumnIndex].after(selectedTh)
+
+    const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
+    const dataRowElements = tbodyElement.getElementsByTagName('tr');
+
+    for (const row of dataRowElements) {
+      const toggleEl = this.createToggleEl();
+      row.getElementsByTagName('td')[destinationColumnIndex].after(toggleEl);
+    }
   }
-})();
+}
 
+selectedPassengerModule.addSelectedPassengerFlagColumn();
 
-document.adoptedStyleSheets = [...document.adoptedStyleSheets, cssStyleSheet]
+const departureTableRows = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1]
+  .getElementsByTagName('Table')[0].getElementsByTagName('tr');
+
 
 arrivalTableElement.classList.add('undesiredElement')
 
@@ -328,8 +353,6 @@ const usAndCanadaFlightRegex = /FI[68]\d{2}/i
 
 const undesiredColumnIndex = [1, 2, 3, 9];
 
-const departureTableRows = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1]
-  .getElementsByTagName('Table')[0].getElementsByTagName('tr');
 const headerColumns = departureTableRows[0].getElementsByTagName('th')
 
 undesiredColumnIndex.forEach(i => headerColumns[i].classList.add('undesiredElement'));
@@ -383,11 +406,20 @@ for (const row of departureTableRows) {
   }
 }
 
-const departureCaptionEl = document.getElementsByTagName('table')[1].getElementsByTagName('caption')[0];
+/**
+ * Flights Statistic Module
+ */
+const flightsStatisticModule = {
+  addFlightsStatistics() {
+    const departureCaptionEl = document.getElementsByTagName('table')[1].getElementsByTagName('caption')[0];
 
-const flightsStatisticSpan = document.createElement('span');
-flightsStatisticSpan.classList.add('flightsStatistic')
-flightsStatisticSpan.innerHTML = ` ──── 🕒 •<span class='zone'>First STD:</span> ${firstFlightSTD} | •<span class='zone'>Last STD:</span> ${lastFlightSTD} ──📍•<span class='zone'>Zone 2:</span> ${zoneFlightsCount.zone2} flights | •<span class='zone'>Zone 3:</span> ${zoneFlightsCount.zone3} flights | •<span class='zone'>Zone 4:</span> ${zoneFlightsCount.zone4} flights`
+    const flightsStatisticSpan = document.createElement('span');
+    flightsStatisticSpan.classList.add('flightsStatistic')
+    flightsStatisticSpan.innerHTML = ` ──── 🕒 •<span class='zone'>First STD:</span> ${firstFlightSTD} | •<span class='zone'>Last STD:</span> ${lastFlightSTD} ──📍•<span class='zone'>Zone 2:</span> ${zoneFlightsCount.zone2} flights | •<span class='zone'>Zone 3:</span> ${zoneFlightsCount.zone3} flights | •<span class='zone'>Zone 4:</span> ${zoneFlightsCount.zone4} flights`
 
-departureCaptionEl.textContent = 'US/Canada Departures'
-departureCaptionEl.appendChild(flightsStatisticSpan);
+    departureCaptionEl.textContent = 'US/Canada Departures'
+    departureCaptionEl.appendChild(flightsStatisticSpan);
+  }
+}
+
+flightsStatisticModule.addFlightsStatistics();
