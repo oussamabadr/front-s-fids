@@ -5,9 +5,36 @@
       "title": "backlog",
       "cards": [
         {
+          "id": "4d105b7a-59b6-46ce-9ceb-b79ff85bdb3a",
+          "listId": "26105a27-7357-4de3-a87b-5b703817c410",
+          "title": "Show Notification after all flights are closed",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
+        {
           "id": "67c15943-d650-4063-b0a1-fd50e1e330b2",
           "listId": "26105a27-7357-4de3-a87b-5b703817c410",
           "title": "Add emoji to flight status",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
+        {
+          "id": "6108deee-29db-4459-8cc9-99357be59127",
+          "listId": "26105a27-7357-4de3-a87b-5b703817c410",
+          "title": "Add dark mode",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
+        {
+          "id": "bf3e701e-95ef-4b0b-b435-44e440f1905d",
+          "listId": "26105a27-7357-4de3-a87b-5b703817c410",
+          "title": "Save data to prevent losing it after refresh",
           "description": "",
           "labels": [],
           "checkboxes": [],
@@ -20,18 +47,9 @@
       "title": "todo",
       "cards": [
         {
-          "id": "4688f725-c414-4beb-a589-ece4ede6e2bc",
+          "id": "1ff58917-28c6-4741-a205-230758a42fac",
           "listId": "36b8e0d9-e5f4-451e-893a-b41bf9a6e321",
-          "title": "Add possiblity to enter total of passengers per flight",
-          "description": "",
-          "labels": [],
-          "checkboxes": [],
-          "comments": []
-        },
-        {
-          "id": "aa898335-a93a-49c5-9d07-e40ed5f1d54b",
-          "listId": "36b8e0d9-e5f4-451e-893a-b41bf9a6e321",
-          "title": "Add possiblity to count the passengers",
+          "title": "Organize code into functions/modules",
           "description": "",
           "labels": [],
           "checkboxes": [],
@@ -42,12 +60,40 @@
     {
       "id": "08d28813-f776-4712-b5fe-7619c7d7ef31",
       "title": "doing",
-      "cards": []
+      "cards": [
+        {
+          "id": "c9579d03-05a3-4cf7-bbc7-a856dc2226fc",
+          "listId": "08d28813-f776-4712-b5fe-7619c7d7ef31",
+          "title": "Add time of last update of each flight",
+          "description": "+ New colmun before comment",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        }
+      ]
     },
     {
       "id": "5aed8c54-b737-4f72-a232-837b99930d2e",
       "title": "to validate",
       "cards": [
+        {
+          "id": "96f32fcd-57be-4479-9c10-4152e366c875",
+          "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",
+          "title": "Add Zones affectation",
+          "description": "+ Add button to show new dialog to add persons to the Zones\n+ Add new column in the table to show affected persons to each zone",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
+        {
+          "id": "81f04824-2a42-4fc5-83ad-e432cacbfa20",
+          "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",
+          "title": "Add page disclaimer",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
         {
           "id": "84b6596e-ea43-4a70-9a5c-c13c4d1651e1",
           "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",
@@ -61,6 +107,44 @@
           "id": "5726f5d8-d357-4500-a556-d3ac512eebc8",
           "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",
           "title": "remove background color from US flight",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
+        {
+          "id": "ae5c88c9-116f-454a-9907-75cdc3b2f353",
+          "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",
+          "title": "Add Some Statistics info",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": [
+            {
+              "id": "5af9b7ff-8281-4c72-8992-f5ed9964ebdb",
+              "comment": "+ count of Flights per zone\n+ First and last flight ETD  "
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3f41367e-485d-4f4c-8b10-e7224ed8fdc1",
+      "title": "Not now",
+      "cards": [
+        {
+          "id": "aa898335-a93a-49c5-9d07-e40ed5f1d54b",
+          "listId": "3f41367e-485d-4f4c-8b10-e7224ed8fdc1",
+          "title": "Add possiblity to count the passengers",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
+        {
+          "id": "4688f725-c414-4beb-a589-ece4ede6e2bc",
+          "listId": "3f41367e-485d-4f4c-8b10-e7224ed8fdc1",
+          "title": "Add possiblity to enter total of passengers per flight",
           "description": "",
           "labels": [],
           "checkboxes": [],
