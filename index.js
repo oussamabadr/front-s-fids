@@ -145,33 +145,7 @@ cssStyleSheet.replaceSync(
 const arrivalTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[0];
 const departureTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1];
 
-const createToggleEl = () => {
-  const labelTdEl = document.createElement('td');
-  const labelEl = document.createElement('label');
-  labelEl.classList.add('toggle')
 
-  const checkboxEl = document.createElement('input')
-  checkboxEl.type = 'checkbox'
-  checkboxEl.id = 'btnToggle'
-
-  labelEl.appendChild(checkboxEl);
-
-  const spanEl = document.createElement('span')
-  spanEl.classList.add('slider')
-  labelEl.appendChild(spanEl);
-
-  labelTdEl.appendChild(labelEl)
-
-  checkboxEl.onchange = function (event) {
-    if (event.target.checked) {
-      labelTdEl.parentElement.style.backgroundColor = 'navajowhite'
-    } else {
-      labelTdEl.parentElement.style.backgroundColor = 'transparent'
-    }
-  }
-
-  return labelTdEl;
-}
 
 (function addDisclaimer() {
   const timeUpdateDiv = document.getElementsByClassName('Fids_fids__time__scfQ8')[0];
@@ -201,88 +175,84 @@ const zoneGates = {
   zone4: (gate) => /D2[4-9]$/i.test(gate),
 };
 
-function addZoneAssignmentColumn() {
-  const afterColumnIndex = 10;
 
-  const headersTh = departureTableElement.getElementsByTagName('th');
+const zoneAssignment = {
+  zoneAssignmentInfo: {
+    zone1: [],
+    zone2: [],
+    zone3: [],
+    zone4: [],
+  },
+  addZoneAssignmentColumn() {
+    const afterColumnIndex = 10;
 
-  const zoneAlreadyAssigned = Array.from(headersTh).some(thEl => thEl.textContent === 'Assignment')
-  if (!zoneAlreadyAssigned) {
-    const selectedTh = document.createElement('th');
-    selectedTh.textContent = 'Assignment'
-    headersTh[afterColumnIndex].after(selectedTh)
-  }
+    const headersTh = departureTableElement.getElementsByTagName('th');
 
-  const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
-  const dataRowElements = tbodyElement.getElementsByTagName('tr');
-
-  for (const row of dataRowElements) {
-    const labelTdEl = document.createElement('td');
-    const columnsTd = row.getElementsByTagName('td');
-
-    if (zoneGates.zone2(columnsTd[10].textContent)) {
-      labelTdEl.textContent = zoneAssignmentInfo.zone2.join(', ');
-    } else if (zoneGates.zone3(columnsTd[10].textContent)) {
-      labelTdEl.textContent = zoneAssignmentInfo.zone3.join(', ');
-    } else if (zoneGates.zone4(columnsTd[10].textContent)) {
-      labelTdEl.textContent = zoneAssignmentInfo.zone4.join(', ');
+    const zoneAlreadyAssigned = Array.from(headersTh).some(thEl => thEl.textContent === 'Assignment')
+    if (!zoneAlreadyAssigned) {
+      const selectedTh = document.createElement('th');
+      selectedTh.textContent = 'Assignment'
+      headersTh[afterColumnIndex].after(selectedTh)
     }
 
-    if (zoneAlreadyAssigned) {
-      columnsTd[afterColumnIndex + 1].remove();
+    const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
+    const dataRowElements = tbodyElement.getElementsByTagName('tr');
+
+    for (const row of dataRowElements) {
+      const labelTdEl = document.createElement('td');
+      const columnsTd = row.getElementsByTagName('td');
+
+      if (zoneGates.zone2(columnsTd[10].textContent)) {
+        labelTdEl.textContent = this.zoneAssignmentInfo.zone2.join(', ');
+      } else if (zoneGates.zone3(columnsTd[10].textContent)) {
+        labelTdEl.textContent = this.zoneAssignmentInfo.zone3.join(', ');
+      } else if (zoneGates.zone4(columnsTd[10].textContent)) {
+        labelTdEl.textContent = this.zoneAssignmentInfo.zone4.join(', ');
+      }
+
+      if (zoneAlreadyAssigned) {
+        columnsTd[afterColumnIndex + 1].remove();
+      }
+
+      columnsTd[afterColumnIndex].after(labelTdEl);
+    }
+  },
+  addZoneAssignmentButton() {
+    const zonePromptsCommon = (zoneNumber, currentValues) => {
+      const zoneInfo = prompt(`Please enter who is assigned to Zone ${zoneNumber} (Seperated by comma if many):`, currentValues)
+      if (zoneInfo === null || zoneInfo.trim() === ',' || zoneInfo.trim() === '') {
+        alert(`The value entered [${zoneInfo}] is invalid, please try again!`);
+        return null;
+      } else {
+        return zoneInfo.trim().split(',');
+      }
     }
 
-    columnsTd[afterColumnIndex].after(labelTdEl);
-  }
+    const zonePrompts = () => {
+      this.zoneAssignmentInfo.zone1 = zonePromptsCommon(1, this.zoneAssignmentInfo.zone1.join(','));
+      this.zoneAssignmentInfo.zone2 = zonePromptsCommon(2, this.zoneAssignmentInfo.zone2.join(','));
+      this.zoneAssignmentInfo.zone3 = zonePromptsCommon(3, this.zoneAssignmentInfo.zone3.join(','));
+      this.zoneAssignmentInfo.zone4 = zonePromptsCommon(4, this.zoneAssignmentInfo.zone4.join(','));
 
+      this.addZoneAssignmentColumn()
+    }
+
+    const zoneButton = document.createElement('button');
+    zoneButton.type = 'button';
+    zoneButton.textContent = 'Zone Assignment'
+    zoneButton.classList.add('zoneButton');
+    zoneButton.addEventListener('click', zonePrompts);
+
+    const zoneDiv = document.createElement('div');
+    zoneDiv.classList.add('zoneDiv');
+    zoneDiv.appendChild(zoneButton);
+
+    const disclaimerDiv = document.getElementsByClassName('disclaimer')[0];
+    disclaimerDiv.after(zoneDiv);
+  }
 };
 
-const zoneAssignmentInfo = {
-  zone1: [],
-  zone2: [],
-  zone3: [],
-  zone4: [],
-}
-
-function addZoneAssignmentButton() {
-  const zonePromptsCommon = (zoneNumber, currentValues) => {
-    const zoneInfo = prompt(`Please enter who is assigned to Zone ${zoneNumber} (Seperated by comma if many):`, currentValues)
-    if (zoneInfo === null || zoneInfo.trim() === ',' || zoneInfo.trim() === '') {
-      alert(`The value entered [${zoneInfo}] is invalid, please try again!`);
-      return null;
-    } else {
-      return zoneInfo.trim().split(',');
-    }
-  }
-
-  const zonePrompts = () => {
-    zoneAssignmentInfo.zone1 = zonePromptsCommon(1, zoneAssignmentInfo.zone1.join(','));
-    zoneAssignmentInfo.zone2 = zonePromptsCommon(2, zoneAssignmentInfo.zone2.join(','));
-    zoneAssignmentInfo.zone3 = zonePromptsCommon(3, zoneAssignmentInfo.zone3.join(','));
-    zoneAssignmentInfo.zone4 = zonePromptsCommon(4, zoneAssignmentInfo.zone4.join(','));
-
-    addZoneAssignmentColumn()
-  }
-
-  const zoneButton = document.createElement('button');
-  zoneButton.type = 'button';
-  zoneButton.textContent = 'Zone Assignment'
-  zoneButton.classList.add('zoneButton');
-  zoneButton.addEventListener('click', zonePrompts);
-
-  const zoneDiv = document.createElement('div');
-  zoneDiv.classList.add('zoneDiv');
-  zoneDiv.appendChild(zoneButton);
-
-  const disclaimerDiv = document.getElementsByClassName('disclaimer')[0];
-  disclaimerDiv.after(zoneDiv);
-}
-
-addZoneAssignmentButton();
-
-const departureTableRows = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1]
-  .getElementsByTagName('Table')[0].getElementsByTagName('tr');
-
+zoneAssignment.addZoneAssignmentButton();
 
 function createCommentElement() {
   const commentTd = document.createElement('td');
@@ -305,6 +275,35 @@ function createCommentElement() {
   }
 })();
 
+
+const createToggleEl = () => {
+  const labelTdEl = document.createElement('td');
+  const labelEl = document.createElement('label');
+  labelEl.classList.add('toggle')
+
+  const checkboxEl = document.createElement('input')
+  checkboxEl.type = 'checkbox'
+  checkboxEl.id = 'btnToggle'
+
+  labelEl.appendChild(checkboxEl);
+
+  const spanEl = document.createElement('span')
+  spanEl.classList.add('slider')
+  labelEl.appendChild(spanEl);
+
+  labelTdEl.appendChild(labelEl)
+
+  checkboxEl.onchange = function (event) {
+    if (event.target.checked) {
+      labelTdEl.parentElement.style.backgroundColor = 'navajowhite'
+    } else {
+      labelTdEl.parentElement.style.backgroundColor = 'transparent'
+    }
+  }
+
+  return labelTdEl;
+}
+
 (function addSelectedPassengerFlagColumn() {
   const destinationColumnIndex = 4;
   const selectedTh = document.createElement('th');
@@ -321,22 +320,19 @@ function createCommentElement() {
 })();
 
 
-
-
-
-
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, cssStyleSheet]
 
 arrivalTableElement.classList.add('undesiredElement')
 
 const usAndCanadaFlightRegex = /FI[68]\d{2}/i
 
-const headerColumns = departureTableRows[0].getElementsByTagName('th')
-headerColumns[1].classList.add('undesiredElement');
-headerColumns[2].classList.add('undesiredElement');
-headerColumns[3].classList.add('undesiredElement');
-headerColumns[9].classList.add('undesiredElement');
+const undesiredColumnIndex = [1, 2, 3, 9];
 
+const departureTableRows = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1]
+  .getElementsByTagName('Table')[0].getElementsByTagName('tr');
+const headerColumns = departureTableRows[0].getElementsByTagName('th')
+
+undesiredColumnIndex.forEach(i => headerColumns[i].classList.add('undesiredElement'));
 
 const zoneFlightsCount = {
   zone2: 0,
@@ -362,10 +358,8 @@ for (const row of departureTableRows) {
   } else {
     row.style.backgroundColor = 'transparent'
     flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Live Track ✈️ (If departed)'> ${flightNumber} ↗️</a>`
-    columnsTds[1].classList.add('undesiredElement');
-    columnsTds[2].classList.add('undesiredElement');
-    columnsTds[3].classList.add('undesiredElement');
-    columnsTds[9].classList.add('undesiredElement');
+
+    undesiredColumnIndex.forEach(i => columnsTds[i].classList.add('undesiredElement'))
 
     if (zoneGates.zone2(columnsTds[10].textContent)) {
       zoneFlightsCount.zone2++
