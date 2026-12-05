@@ -144,9 +144,20 @@ cssStyleSheet.replaceSync(
 
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, cssStyleSheet];
 
-const arrivalTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[0];
-const departureTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1];
 
+const departureTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1].getElementsByTagName('Table')[0];
+
+const usAndCanadaFlightRegex = /FI[68]\d{2}/i;
+
+const zoneGates = {
+  zone2: (flight, gate) => usAndCanadaFlightRegex.test(flight) && /D2([1-3]|2b)$/i.test(gate),
+  zone3: (flight, gate) => usAndCanadaFlightRegex.test(flight) && /D3[1-9]$/i.test(gate),
+  zone4: (flight, gate) => usAndCanadaFlightRegex.test(flight) && /D2[4-9]$/i.test(gate),
+};
+
+
+const headersTh = departureTableElement.getElementsByTagName('th');
+const departureTableRows = departureTableElement.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
 
 /**
  * Disclaimer Module
@@ -177,13 +188,6 @@ const disclaimerModule = {
 
 disclaimerModule.addDisclaimer();
 
-
-const zoneGates = {
-  zone2: (gate) => /D2([1-3]|2b)$/i.test(gate),
-  zone3: (gate) => /D3[1-9]$/i.test(gate),
-  zone4: (gate) => /D2[4-9]$/i.test(gate),
-};
-
 /**
  * Zone Assignment module
  */
@@ -196,8 +200,6 @@ const zoneAssignmentModule = {
   },
   addZoneAssignmentColumn() {
     const afterColumnIndex = 10;
-
-    const headersTh = departureTableElement.getElementsByTagName('th');
 
     const zoneAlreadyAssigned = Array.from(headersTh).some(thEl => thEl.textContent === 'Assignment')
     if (!zoneAlreadyAssigned) {
@@ -212,12 +214,15 @@ const zoneAssignmentModule = {
     for (const row of dataRowElements) {
       const labelTdEl = document.createElement('td');
       const columnsTd = row.getElementsByTagName('td');
+      const gate = columnsTd[10].textContent;
 
-      if (zoneGates.zone2(columnsTd[10].textContent)) {
+      const flightNumber = columnsTd[0].flightNumber;
+
+      if (zoneGates.zone2(flightNumber, gate)) {
         labelTdEl.textContent = this.zoneAssignmentInfo.zone2.join(', ');
-      } else if (zoneGates.zone3(columnsTd[10].textContent)) {
+      } else if (zoneGates.zone3(flightNumber, gate)) {
         labelTdEl.textContent = this.zoneAssignmentInfo.zone3.join(', ');
-      } else if (zoneGates.zone4(columnsTd[10].textContent)) {
+      } else if (zoneGates.zone4(flightNumber, gate)) {
         labelTdEl.textContent = this.zoneAssignmentInfo.zone4.join(', ');
       }
 
@@ -343,79 +348,93 @@ const selectedPassengerModule = {
 
 selectedPassengerModule.addSelectedPassengerFlagColumn();
 
-const departureTableRows = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1]
-  .getElementsByTagName('Table')[0].getElementsByTagName('tr');
 
+/**
+ * Flight filter module
+ */
+const flightsFilterModule = {
+  filter() {
+    const arrivalTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[0];
+    arrivalTableElement.classList.add('undesiredElement');
 
-arrivalTableElement.classList.add('undesiredElement')
+    const undesiredColumnIndex = [1, 2, 3, 9];
 
-const usAndCanadaFlightRegex = /FI[68]\d{2}/i
+    undesiredColumnIndex.forEach(i => headersTh[i].classList.add('undesiredElement'));
 
-const undesiredColumnIndex = [1, 2, 3, 9];
+    for (const row of departureTableRows) {
 
-const headerColumns = departureTableRows[0].getElementsByTagName('th')
+      const columnsTds = row.getElementsByTagName('td');
+      if (columnsTds.length === 0) {
+        continue;
+      }
 
-undesiredColumnIndex.forEach(i => headerColumns[i].classList.add('undesiredElement'));
+      const flightNumberTd = columnsTds[0]
+      const flightNumber = flightNumberTd.textContent
 
-const zoneFlightsCount = {
-  zone2: 0,
-  zone3: 0,
-  zone4: 0,
-}
+      if (!usAndCanadaFlightRegex.test(flightNumber)) {
+        row.classList.add('undesiredElement')
+      } else {
+        row.style.backgroundColor = 'transparent'
+        flightNumberTd.flightNumber = flightNumber;
+        flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Live Track ✈️ (If departed)'> ${flightNumber} ↗️</a>`
 
-let firstFlightSTD, lastFlightSTD = ''
-
-
-for (const row of departureTableRows) {
-
-  const columnsTds = row.getElementsByTagName('td');
-  if (columnsTds.length === 0) {
-    continue;
-  }
-
-  const flightNumberTd = columnsTds[0]
-  const flightNumber = flightNumberTd.textContent
-
-  if (!usAndCanadaFlightRegex.test(flightNumber)) {
-    row.classList.add('undesiredElement')
-  } else {
-    row.style.backgroundColor = 'transparent'
-    flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Live Track ✈️ (If departed)'> ${flightNumber} ↗️</a>`
-
-    undesiredColumnIndex.forEach(i => columnsTds[i].classList.add('undesiredElement'))
-
-    if (zoneGates.zone2(columnsTds[10].textContent)) {
-      zoneFlightsCount.zone2++
-    } else if (zoneGates.zone3(columnsTds[10].textContent)) {
-      zoneFlightsCount.zone3++
-    } else if (zoneGates.zone4(columnsTds[10].textContent)) {
-      zoneFlightsCount.zone4++
-    }
-
-    if (!firstFlightSTD) {
-      firstFlightSTD = columnsTds[6].textContent
-    } else if (firstFlightSTD > columnsTds[6].textContent) {
-      firstFlightSTD = columnsTds[6].textContent;
-    }
-
-    if (!lastFlightSTD) {
-      lastFlightSTD = columnsTds[6].textContent
-    } else if (lastFlightSTD < columnsTds[6].textContent) {
-      lastFlightSTD = columnsTds[6].textContent;
+        undesiredColumnIndex.forEach(i => columnsTds[i].classList.add('undesiredElement'))
+      }
     }
   }
 }
+
+flightsFilterModule.filter();
 
 /**
  * Flights Statistic Module
  */
 const flightsStatisticModule = {
+  zoneFlightsCount: {
+    zone2: 0,
+    zone3: 0,
+    zone4: 0,
+  },
+
+  firstFlightSTD: '',
+  lastFlightSTD: '',
+  computeFlightsStatistics() {
+    for (const row of departureTableRows) {
+      const columnsTds = row.getElementsByTagName('td');
+
+      const gate = columnsTds[10].textContent;
+      const flightNumber = columnsTds[0].flightNumber;
+
+      if (zoneGates.zone2(flightNumber, gate)) {
+        this.zoneFlightsCount.zone2++
+      } else if (zoneGates.zone3(flightNumber, gate)) {
+        this.zoneFlightsCount.zone3++
+      } else if (zoneGates.zone4(flightNumber, gate)) {
+        this.zoneFlightsCount.zone4++
+      }
+
+      if (usAndCanadaFlightRegex.test(flightNumber)) {
+        if (!this.firstFlightSTD) {
+          this.firstFlightSTD = columnsTds[6].textContent
+        } else if (this.firstFlightSTD > columnsTds[6].textContent) {
+          this.firstFlightSTD = columnsTds[6].textContent;
+        }
+
+        if (!this.lastFlightSTD) {
+          this.lastFlightSTD = columnsTds[6].textContent
+        } else if (this.lastFlightSTD < columnsTds[6].textContent) {
+          this.lastFlightSTD = columnsTds[6].textContent;
+        }
+      }
+    }
+  },
   addFlightsStatistics() {
-    const departureCaptionEl = document.getElementsByTagName('table')[1].getElementsByTagName('caption')[0];
+    this.computeFlightsStatistics()
+    const departureCaptionEl = departureTableElement.getElementsByTagName('caption')[0];
 
     const flightsStatisticSpan = document.createElement('span');
-    flightsStatisticSpan.classList.add('flightsStatistic')
-    flightsStatisticSpan.innerHTML = ` ──── 🕒 •<span class='zone'>First STD:</span> ${firstFlightSTD} | •<span class='zone'>Last STD:</span> ${lastFlightSTD} ──📍•<span class='zone'>Zone 2:</span> ${zoneFlightsCount.zone2} flights | •<span class='zone'>Zone 3:</span> ${zoneFlightsCount.zone3} flights | •<span class='zone'>Zone 4:</span> ${zoneFlightsCount.zone4} flights`
+    flightsStatisticSpan.classList.add('flightsStatistic');
+    flightsStatisticSpan.innerHTML = ` ──── 🕒 •<span class='zone'>First STD:</span> ${this.firstFlightSTD} | •<span class='zone'>Last STD:</span> ${this.lastFlightSTD} ──📍•<span class='zone'>Zone 2:</span> ${this.zoneFlightsCount.zone2} flights | •<span class='zone'>Zone 3:</span> ${this.zoneFlightsCount.zone3} flights | •<span class='zone'>Zone 4:</span> ${this.zoneFlightsCount.zone4} flights`
 
     departureCaptionEl.textContent = 'US/Canada Departures'
     departureCaptionEl.appendChild(flightsStatisticSpan);
