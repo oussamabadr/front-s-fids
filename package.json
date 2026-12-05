@@ -1,0 +1,24 @@
+{
+  "name": "front-s-fids",
+  "version": "1.0.0",
+  "description": "[Fids webpage](https://www.kefairport.is/fids)",
+  "homepage": "https://github.com/oussamabadr/front-s-fids#readme",
+  "private": "true",
+  "bugs": {
+    "url": "https://github.com/oussamabadr/front-s-fids/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oussamabadr/front-s-fids.git"
+  },
+  "author": "Oussama",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "build": "bookmarklet ./index.js ./dist/bookmarklet.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "bookmarklet": "^3.0.0"
+  }
+}

@@ -186,8 +186,6 @@ const disclaimerModule = {
   }
 };
 
-disclaimerModule.addDisclaimer();
-
 /**
  * Zone Assignment module
  */
@@ -265,9 +263,6 @@ const zoneAssignmentModule = {
   }
 };
 
-zoneAssignmentModule.addZoneAssignmentButton();
-
-
 /**
  * Comment column module
  */
@@ -289,9 +284,6 @@ const commentColumnModule = {
     }
   }
 }
-
-commentColumnModule.addCommentColumn();
-
 
 /**
  * Selected Passenger Module
@@ -337,9 +329,6 @@ const selectedPassengerModule = {
   }
 }
 
-selectedPassengerModule.addSelectedPassengerFlagColumn();
-
-
 /**
  * Flight filter module
  */
@@ -374,8 +363,6 @@ const flightsFilterModule = {
     }
   }
 }
-
-flightsFilterModule.filter();
 
 /**
  * Flights Statistic Module
@@ -432,4 +419,10 @@ const flightsStatisticModule = {
   }
 }
 
+
+disclaimerModule.addDisclaimer();
+zoneAssignmentModule.addZoneAssignmentButton();
+commentColumnModule.addCommentColumn();
+selectedPassengerModule.addSelectedPassengerFlagColumn();
+flightsFilterModule.filter();
 flightsStatisticModule.addFlightsStatistics();
