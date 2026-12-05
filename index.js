@@ -156,8 +156,8 @@ const zoneGates = {
 };
 
 
-const headersTh = departureTableElement.getElementsByTagName('th');
-const departureTableRows = departureTableElement.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+const departureHeadersTh = departureTableElement.getElementsByTagName('th');
+const departureTableRowsEl = departureTableElement.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
 
 /**
  * Disclaimer Module
@@ -201,17 +201,14 @@ const zoneAssignmentModule = {
   addZoneAssignmentColumn() {
     const afterColumnIndex = 10;
 
-    const zoneAlreadyAssigned = Array.from(headersTh).some(thEl => thEl.textContent === 'Assignment')
+    const zoneAlreadyAssigned = Array.from(departureHeadersTh).some(thEl => thEl.textContent === 'Assignment')
     if (!zoneAlreadyAssigned) {
       const selectedTh = document.createElement('th');
       selectedTh.textContent = 'Assignment'
-      headersTh[afterColumnIndex].after(selectedTh)
+      departureHeadersTh[afterColumnIndex].after(selectedTh)
     }
 
-    const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
-    const dataRowElements = tbodyElement.getElementsByTagName('tr');
-
-    for (const row of dataRowElements) {
+    for (const row of departureTableRowsEl) {
       const labelTdEl = document.createElement('td');
       const columnsTd = row.getElementsByTagName('td');
       const gate = columnsTd[10].textContent;
@@ -285,12 +282,9 @@ const commentColumnModule = {
     const columnTitleTh = document.createElement('th');
     columnTitleTh.textContent = 'Comment'
 
-    departureTableElement.getElementsByTagName("tr")[0].appendChild(columnTitleTh)
+    departureHeadersTh[0].appendChild(columnTitleTh)
 
-    const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
-    const dataRowElements = tbodyElement.getElementsByTagName('tr');
-
-    for (const row of dataRowElements) {
+    for (const row of departureTableRowsEl) {
       row.appendChild(this.createCommentElement())
     }
   }
@@ -334,12 +328,9 @@ const selectedPassengerModule = {
     const destinationColumnIndex = 4;
     const selectedTh = document.createElement('th');
     selectedTh.textContent = 'Has selected passengers?'
-    departureTableElement.getElementsByTagName('th')[destinationColumnIndex].after(selectedTh)
+    departureHeadersTh[destinationColumnIndex].after(selectedTh)
 
-    const tbodyElement = departureTableElement.getElementsByTagName('tbody')[0];
-    const dataRowElements = tbodyElement.getElementsByTagName('tr');
-
-    for (const row of dataRowElements) {
+    for (const row of departureTableRowsEl) {
       const toggleEl = this.createToggleEl();
       row.getElementsByTagName('td')[destinationColumnIndex].after(toggleEl);
     }
@@ -359,9 +350,9 @@ const flightsFilterModule = {
 
     const undesiredColumnIndex = [1, 2, 3, 9];
 
-    undesiredColumnIndex.forEach(i => headersTh[i].classList.add('undesiredElement'));
+    undesiredColumnIndex.forEach(i => departureHeadersTh[i].classList.add('undesiredElement'));
 
-    for (const row of departureTableRows) {
+    for (const row of departureTableRowsEl) {
 
       const columnsTds = row.getElementsByTagName('td');
       if (columnsTds.length === 0) {
@@ -399,7 +390,7 @@ const flightsStatisticModule = {
   firstFlightSTD: '',
   lastFlightSTD: '',
   computeFlightsStatistics() {
-    for (const row of departureTableRows) {
+    for (const row of departureTableRowsEl) {
       const columnsTds = row.getElementsByTagName('td');
 
       const gate = columnsTds[10].textContent;
