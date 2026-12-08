@@ -1,7 +1,21 @@
+'use strict'
+
 const cssStyleSheet = new CSSStyleSheet()
 
 cssStyleSheet.replaceSync(
   `
+    @media (prefers-color-scheme: dark) {
+      html {
+        filter: invert(1) hue-rotate(180deg);
+        background-color: #fafafa;
+      }
+    }
+
+    html.dark {
+        filter: invert(1) hue-rotate(180deg);
+        background-color: #fafafa;
+      }
+
     .undesiredElement {
       display: none !important;
     }
@@ -111,6 +125,11 @@ cssStyleSheet.replaceSync(
       font-family: sans-serif;
     }
 
+    .darkModeButton {
+      font-size: 40px;
+      padding: 0px 3px
+    }
+
     .zone {
       font-weight: bold;
     }
@@ -155,16 +174,16 @@ const zoneGates = {
   zone4: (flight, gate) => usAndCanadaFlightRegex.test(flight) && /D2[4-9]$/i.test(gate),
 };
 
-
 const departureHeadersTh = departureTableElement.getElementsByTagName('th');
 const departureTableRowsEl = departureTableElement.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+const timeUpdateDiv = document.getElementsByClassName('Fids_fids__time__scfQ8')[0];
 
 /**
  * Disclaimer Module
  */
 const disclaimerModule = {
   addDisclaimer() {
-    const timeUpdateDiv = document.getElementsByClassName('Fids_fids__time__scfQ8')[0];
     const disclaimerDiv = document.createElement('div')
     disclaimerDiv.classList.add('disclaimer')
     const disclaimerSpan1 = document.createElement('span')
@@ -277,7 +296,7 @@ const commentColumnModule = {
     const columnTitleTh = document.createElement('th');
     columnTitleTh.textContent = 'Comment'
 
-    departureHeadersTh[0].appendChild(columnTitleTh)
+    departureHeadersTh[departureHeadersTh.length - 1].after(columnTitleTh)
 
     for (const row of departureTableRowsEl) {
       row.appendChild(this.createCommentElement())
@@ -419,6 +438,28 @@ const flightsStatisticModule = {
   }
 }
 
+const darkMode = {
+  setup() {
+    const modeContainerDiv = document.createElement('div')
+    modeContainerDiv.classList.add('modeContainerDiv')
+    const modeButton = document.createElement('button');
+    modeButton.classList.add('darkModeButton');
+    modeButton.textContent = '☀';
+    modeButton.title = 'Switch to dark mode';
+
+
+    modeButton.addEventListener('click', function () {
+      document.getElementsByTagName('html')[0].classList.toggle('dark');
+      modeButton.textContent = (modeButton.textContent === '⛭' ? '☀' : '⛭');
+      modeButton.title = `Switch to ${modeButton.textContent === '⛭' ? 'light' : 'dark'} mode`;
+    })
+
+    modeContainerDiv.appendChild(modeButton);
+    timeUpdateDiv.after(modeContainerDiv)
+  }
+
+}
+
 
 disclaimerModule.addDisclaimer();
 zoneAssignmentModule.addZoneAssignmentButton();
@@ -426,3 +467,4 @@ commentColumnModule.addCommentColumn();
 selectedPassengerModule.addSelectedPassengerFlagColumn();
 flightsFilterModule.filter();
 flightsStatisticModule.addFlightsStatistics();
+darkMode.setup();
