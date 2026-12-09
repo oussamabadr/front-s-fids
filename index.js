@@ -225,26 +225,38 @@ const zoneAssignmentModule = {
       departureHeadersTh[afterColumnIndex].after(selectedTh)
     }
 
+    const addNamesInUlElement = (assignement) => {
+      const ulEl = document.createElement('ul');
+      assignement.map(name => {
+        const liEl = document.createElement('li');
+        liEl.textContent = name;
+        return liEl;
+      }).forEach(nameLi => ulEl.append(nameLi));
+
+      return ulEl;
+    }
+
     for (const row of departureTableRowsEl) {
-      const labelTdEl = document.createElement('td');
+      const tdEl = document.createElement('td');
       const columnsTd = row.getElementsByTagName('td');
       const gate = columnsTd[10].textContent;
 
       const flightNumber = columnsTd[0].flightNumber;
 
       if (zoneGates.zone2(flightNumber, gate)) {
-        labelTdEl.textContent = this.zoneAssignmentInfo.zone2.join(', ');
+        // tdEl.textContent = this.zoneAssignmentInfo.zone2.join(', ');
+        tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone2));
       } else if (zoneGates.zone3(flightNumber, gate)) {
-        labelTdEl.textContent = this.zoneAssignmentInfo.zone3.join(', ');
+        tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone3));
       } else if (zoneGates.zone4(flightNumber, gate)) {
-        labelTdEl.textContent = this.zoneAssignmentInfo.zone4.join(', ');
+        tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone4));
       }
 
       if (zoneAlreadyAssigned) {
         columnsTd[afterColumnIndex + 1].remove();
       }
 
-      columnsTd[afterColumnIndex].after(labelTdEl);
+      columnsTd[afterColumnIndex].after(tdEl);
     }
   },
   addZoneAssignmentButton() {
@@ -457,9 +469,23 @@ const darkMode = {
     modeContainerDiv.appendChild(modeButton);
     timeUpdateDiv.after(modeContainerDiv)
   }
-
 }
 
+const allGatesClosedNotification = {
+  main() {
+    const originalFetch = window.fetch;
+    window.fetch = async function (...args) {
+      const response = await originalFetch.apply(this, args);
+
+      const clonedResponse = response.clone();
+      clonedResponse.json().then(body => {
+        console.log('Incoming Response:', response.status, body);
+      });
+
+      return response;
+    };
+  }
+}
 
 disclaimerModule.addDisclaimer();
 zoneAssignmentModule.addZoneAssignmentButton();
