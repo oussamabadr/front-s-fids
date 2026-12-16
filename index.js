@@ -4,161 +4,161 @@ const cssStyleSheet = new CSSStyleSheet()
 
 cssStyleSheet.replaceSync(
   `
-    @media (prefers-color-scheme: dark) {
-      html {
-        filter: invert(1) hue-rotate(180deg);
-        background-color: #fafafa;
-      }
-    }
-
-    html.dark {
-        filter: invert(1) hue-rotate(180deg);
-        background-color: #fafafa;
+      @media (prefers-color-scheme: dark) {
+        html {
+          filter: invert(1) hue-rotate(180deg);
+          background-color: #fafafa;
+        }
       }
 
-    .undesiredElement {
-      display: none !important;
-    }
+      html.dark {
+          filter: invert(1) hue-rotate(180deg);
+          background-color: #fafafa;
+        }
 
-    .Table_table__DMjFH.Table_table__DMjFH tr:hover td {
-      background-color: skyblue;
-      transition:
-        background-color 300ms linear,
-    }
+      .undesiredElement {
+        display: none !important;
+      }
 
-    .Table_table__DMjFH.Table_table__DMjFH tr:hover td:first-child {
-      border-top-left-radius: 10px;
-      border-bottom-left-radius: 10px;
-    }
+      .Table_table__DMjFH.Table_table__DMjFH tr:hover td {
+        background-color: skyblue;
+        transition:
+          background-color 300ms linear,
+      }
 
-    .Table_table__DMjFH.Table_table__DMjFH tr:hover td:last-child {
-      border-top-right-radius: 10px;
-      border-bottom-right-radius: 10px;
-    }
+      .Table_table__DMjFH.Table_table__DMjFH tr:hover td:first-child {
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+      }
 
-    textarea {
-        border: 2px solid #767171;
-        border-radius: 6px;
-        padding: 5px;
-        box-sizing: border-box;
-    }
+      .Table_table__DMjFH.Table_table__DMjFH tr:hover td:last-child {
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
+      }
 
-    .Table_table__DMjFH th {
-      font-size: 20px;
-      text-align: center
-    }
+      textarea {
+          border: 2px solid #767171;
+          border-radius: 6px;
+          padding: 5px;
+          box-sizing: border-box;
+      }
 
-    .Table_table__DMjFH td {
-      font-size: 17px;
-      text-align: center
-    }
+      .Table_table__DMjFH th {
+        font-size: 20px;
+        text-align: center
+      }
 
-    .Table_table__DMjFH caption {
-      font-size: 25px;
-    }
+      .Table_table__DMjFH td {
+        font-size: 17px;
+        text-align: center
+      }
 
-    table thead {
-      background-color: black;
-    }
+      .Table_table__DMjFH caption {
+        font-size: 25px;
+      }
 
-    table thead th {
-      color: #d6dbe5 !important;
-    }
+      table thead {
+        background-color: black;
+      }
 
-    table tr {
-      border-color: #ada7a7 !important;
-    }
+      table thead th {
+        color: #d6dbe5 !important;
+      }
 
-    .disclaimer {
-      text-align: center;
-      font-size: 30px;
-      font-weight: bold;
-      font-family: sans-serif;
-      margin-bottom: 15px;
-    }
+      table tr {
+        border-color: #ada7a7 !important;
+      }
 
-    .toggle {
-      position: relative;
-      display: inline-block;
-      width: 60px;
-      height: 34px;
-    }
+      .disclaimer {
+        text-align: center;
+        font-size: 30px;
+        font-weight: bold;
+        font-family: sans-serif;
+        margin-bottom: 15px;
+      }
 
-    .toggle input {
-      display: none;
-    }
+      .toggle {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+      }
 
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: #d6d3d3;
-      transition: 0.4s;
-      border-radius: 34px;
-    }
+      .toggle input {
+        display: none;
+      }
 
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 26px;
-      width: 26px;
-      left: 4px;
-      bottom: 4px;
-      background-color: #FFF;
-      transition: 0.4s;
-      border-radius: 50%;
-    }
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #d6d3d3;
+        transition: 0.4s;
+        border-radius: 34px;
+      }
 
-    input:checked + .slider {
-      background-color: rgb(197, 60, 18);
-    }
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: #FFF;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
 
-    input:checked + .slider:before {
-      transform: translateX(26px);
-    }
+      input:checked + .slider {
+        background-color: rgb(197, 60, 18);
+      }
 
-    .flightsStatistic {
-      font-size: 18px;
-      font-family: sans-serif;
-    }
+      input:checked + .slider:before {
+        transform: translateX(26px);
+      }
 
-    .darkModeButton {
-      font-size: 40px;
-      padding: 0px 3px
-    }
+      .flightsStatistic {
+        font-size: 18px;
+        font-family: sans-serif;
+      }
 
-    .zone {
-      font-weight: bold;
-    }
+      .darkModeButton {
+        font-size: 40px;
+        padding: 0px 3px
+      }
 
-    .zoneDiv {
-      text-align: right;
-    }
+      .zone {
+        font-weight: bold;
+      }
 
-    .zoneButton {
-      border: 2px solid;
-      background-color: #757475e3;
-      color: #fffdfd;
-      padding: 10px 10px;
-      font-weight: 600;
-      font-family: sans-serif;
-      border-radius: 10px;
-      font-size: 14px;
-      transition: box-shadow 0.2s ease-in;
-    }
+      .zoneDiv {
+        text-align: right;
+      }
 
-    .zoneButton:hover {
-      box-shadow: #0037ad47 0px 0px 21px 0px;
-    }
+      .zoneButton {
+        border: 2px solid;
+        background-color: #757475e3;
+        color: #fffdfd;
+        padding: 10px 10px;
+        font-weight: 600;
+        font-family: sans-serif;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: box-shadow 0.2s ease-in;
+      }
 
-    .zoneButton:active {
-      box-shadow: 0 0 0 0 transparent;
-      background-color: #555555;
-    }
-  `
+      .zoneButton:hover {
+        box-shadow: #0037ad47 0px 0px 21px 0px;
+      }
+
+      .zoneButton:active {
+        box-shadow: 0 0 0 0 transparent;
+        background-color: #555555;
+      }
+    `
 );
 
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, cssStyleSheet];
@@ -471,20 +471,45 @@ const darkMode = {
   }
 }
 
-const allGatesClosedNotification = {
-  main() {
+const allGatesClosedNotificationModule = {
+  gateClosedStatus: 'ATD', // Should find 'Gate Closed' status
+  observeFlightsDataRequest() {
     const originalFetch = window.fetch;
+
     window.fetch = async function (...args) {
       const response = await originalFetch.apply(this, args);
 
-      const clonedResponse = response.clone();
-      clonedResponse.json().then(body => {
-        console.log('Incoming Response:', response.status, body);
-      });
+      const uri = args[0];
+      if (uri?.trim()?.toLowerCase()?.startsWith('/api/sourcedata')) {
+        const clonedFlightDataResponse = response.clone();
+
+        clonedFlightDataResponse.json().then(flights => {
+          allGatesClosedNotificationModule.isUsCanadaFlightClosed(flights)
+        }).then(isAllGatesClosed => {
+          if (isAllGatesClosed) {
+            alert(`All US/CANADA flights are Closed 🔒 @${new Date().toLocaleTimeString()}`)
+          }
+          else {
+            console.log('Some gates are still open, sorry you have to wait!!!!!')
+          }
+        });
+      }
 
       return response;
     };
+  },
+  /**
+   *
+   * @param {Response} clonedResponse
+   */
+  isUsCanadaFlightClosed(allFlights) {
+    return allFlights.value
+      .every(flight =>
+        usAndCanadaFlightRegex.test(flight) &&
+        flight.FlightStatus?.toUpperCase() === allGatesClosedNotificationModule.gateClosedStatus
+      )
   }
+
 }
 
 disclaimerModule.addDisclaimer();
@@ -494,3 +519,4 @@ selectedPassengerModule.addSelectedPassengerFlagColumn();
 flightsFilterModule.filter();
 flightsStatisticModule.addFlightsStatistics();
 darkMode.setup();
+allGatesClosedNotificationModule.observeFlightsDataRequest();
