@@ -244,7 +244,6 @@ const zoneAssignmentModule = {
       const flightNumber = columnsTd[0].flightNumber;
 
       if (zoneGates.zone2(flightNumber, gate)) {
-        // tdEl.textContent = this.zoneAssignmentInfo.zone2.join(', ');
         tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone2));
       } else if (zoneGates.zone3(flightNumber, gate)) {
         tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone3));
@@ -291,6 +290,8 @@ const zoneAssignmentModule = {
 
     const disclaimerDiv = document.getElementsByClassName('disclaimer')[0];
     disclaimerDiv.after(zoneDiv);
+
+    return true;
   }
 };
 
@@ -387,7 +388,7 @@ const flightsFilterModule = {
       } else {
         row.style.backgroundColor = 'transparent'
         flightNumberTd.flightNumber = flightNumber;
-        flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Live Track ✈️ (If departed)'> ${flightNumber} ↗️</a>`
+        flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Current Flight Live Track ✈️ (If any)'> ${flightNumber} ↗️</a>`
 
         undesiredColumnIndex.forEach(i => columnsTds[i].classList.add('undesiredElement'))
       }
@@ -472,8 +473,21 @@ const darkMode = {
 }
 
 const allGatesClosedNotificationModule = {
-  gateClosedStatus: 'ATD', // Should find 'Gate Closed' status
   observeFlightsDataRequest() {
+    const isUsCanadaFlightClosed = (allFlights) => {
+      const isoTodayDate = new Date().toISOString().slice(0, 10);
+      const gateClosedStatus = new Set(['BDC', 'ATD', 'OFF']);
+      return allFlights.value
+        .filter(flight =>
+          usAndCanadaFlightRegex.test(flight) &&
+          new Date(flight.ActualDateTime).toISOString().slice(0, 10) === isoTodayDate)
+        .every(flight =>
+          gateClosedStatus.has(flight.FlightStatus?.toUpperCase())
+        )
+    }
+
+    let closedGatesNotified = false;
+
     const originalFetch = window.fetch;
 
     window.fetch = async function (...args) {
@@ -483,33 +497,22 @@ const allGatesClosedNotificationModule = {
       if (uri?.trim()?.toLowerCase()?.startsWith('/api/sourcedata')) {
         const clonedFlightDataResponse = response.clone();
 
-        clonedFlightDataResponse.json().then(flights => {
-          allGatesClosedNotificationModule.isUsCanadaFlightClosed(flights)
-        }).then(isAllGatesClosed => {
-          if (isAllGatesClosed) {
-            alert(`All US/CANADA flights are Closed 🔒 @${new Date().toLocaleTimeString()}`)
-          }
-          else {
-            console.log('Some gates are still open, sorry you have to wait!!!!!')
-          }
-        });
+        clonedFlightDataResponse.json().then(flights => isUsCanadaFlightClosed(flights))
+          .then(isAllGatesClosed => {
+            if (!closedGatesNotified) {
+              if (isAllGatesClosed) {
+                closedGatesNotified = true;
+                alert(`${new Date().toLocaleTimeString()}: All today US🇺🇸/CANADA🇨🇦 flights are Closed/Departed 🔒`);
+              } else {
+                console.log('Some or All US/CANADA flighs are not open yet or still open, sorry you have to wait!!!!!')
+              }
+            }
+          });
       }
 
       return response;
     };
   },
-  /**
-   *
-   * @param {Response} clonedResponse
-   */
-  isUsCanadaFlightClosed(allFlights) {
-    return allFlights.value
-      .every(flight =>
-        usAndCanadaFlightRegex.test(flight) &&
-        flight.FlightStatus?.toUpperCase() === allGatesClosedNotificationModule.gateClosedStatus
-      )
-  }
-
 }
 
 disclaimerModule.addDisclaimer();

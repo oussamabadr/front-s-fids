@@ -5,37 +5,19 @@
       "title": "backlog",
       "cards": [
         {
-          "id": "4d105b7a-59b6-46ce-9ceb-b79ff85bdb3a",
-          "listId": "26105a27-7357-4de3-a87b-5b703817c410",
-          "title": "Show Notification after all flights are closed",
-          "description": "",
-          "labels": [],
-          "checkboxes": [],
-          "comments": []
-        },
-        {
-          "id": "67c15943-d650-4063-b0a1-fd50e1e330b2",
-          "listId": "26105a27-7357-4de3-a87b-5b703817c410",
-          "title": "Add emoji to flight status",
-          "description": "",
-          "labels": [],
-          "checkboxes": [],
-          "comments": []
-        },
-        {
-          "id": "6108deee-29db-4459-8cc9-99357be59127",
-          "listId": "26105a27-7357-4de3-a87b-5b703817c410",
-          "title": "Add dark mode",
-          "description": "",
-          "labels": [],
-          "checkboxes": [],
-          "comments": []
-        },
-        {
           "id": "bf3e701e-95ef-4b0b-b435-44e440f1905d",
           "listId": "26105a27-7357-4de3-a87b-5b703817c410",
           "title": "Save data to prevent losing it after refresh",
           "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
+        {
+          "id": "c9579d03-05a3-4cf7-bbc7-a856dc2226fc",
+          "listId": "26105a27-7357-4de3-a87b-5b703817c410",
+          "title": "Add time of last update of each flight",
+          "description": "+ New colmun before comment",
           "labels": [],
           "checkboxes": [],
           "comments": []
@@ -47,9 +29,9 @@
       "title": "todo",
       "cards": [
         {
-          "id": "1ff58917-28c6-4741-a205-230758a42fac",
+          "id": "67c15943-d650-4063-b0a1-fd50e1e330b2",
           "listId": "36b8e0d9-e5f4-451e-893a-b41bf9a6e321",
-          "title": "Organize code into functions/modules",
+          "title": "Add emoji to flight status",
           "description": "",
           "labels": [],
           "checkboxes": [],
@@ -62,10 +44,10 @@
       "title": "doing",
       "cards": [
         {
-          "id": "c9579d03-05a3-4cf7-bbc7-a856dc2226fc",
+          "id": "4d105b7a-59b6-46ce-9ceb-b79ff85bdb3a",
           "listId": "08d28813-f776-4712-b5fe-7619c7d7ef31",
-          "title": "Add time of last update of each flight",
-          "description": "+ New colmun before comment",
+          "title": "Show Notification after all flights are closed",
+          "description": "",
           "labels": [],
           "checkboxes": [],
           "comments": []
@@ -76,6 +58,33 @@
       "id": "5aed8c54-b737-4f72-a232-837b99930d2e",
       "title": "to validate",
       "cards": [
+        {
+          "id": "64eea255-fd7c-4bc0-a5d3-aa2a246414f0",
+          "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",
+          "title": "Organise assignment info for more visibility",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
+        {
+          "id": "6108deee-29db-4459-8cc9-99357be59127",
+          "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",
+          "title": "Add dark mode",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
+        {
+          "id": "1ff58917-28c6-4741-a205-230758a42fac",
+          "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",
+          "title": "Organize code into functions/modules",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
         {
           "id": "96f32fcd-57be-4479-9c10-4152e366c875",
           "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",
