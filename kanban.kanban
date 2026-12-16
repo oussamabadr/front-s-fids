@@ -8,7 +8,7 @@
           "id": "bf3e701e-95ef-4b0b-b435-44e440f1905d",
           "listId": "26105a27-7357-4de3-a87b-5b703817c410",
           "title": "Save data to prevent losing it after refresh",
-          "description": "",
+          "description": "+ Save Zone assignment\n+ Dark/Light Mode",
           "labels": [],
           "checkboxes": [],
           "comments": []
@@ -42,22 +42,21 @@
     {
       "id": "08d28813-f776-4712-b5fe-7619c7d7ef31",
       "title": "doing",
-      "cards": [
-        {
-          "id": "4d105b7a-59b6-46ce-9ceb-b79ff85bdb3a",
-          "listId": "08d28813-f776-4712-b5fe-7619c7d7ef31",
-          "title": "Show Notification after all flights are closed",
-          "description": "",
-          "labels": [],
-          "checkboxes": [],
-          "comments": []
-        }
-      ]
+      "cards": []
     },
     {
       "id": "5aed8c54-b737-4f72-a232-837b99930d2e",
       "title": "to validate",
       "cards": [
+        {
+          "id": "4d105b7a-59b6-46ce-9ceb-b79ff85bdb3a",
+          "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",
+          "title": "Show Notification after all flights are closed",
+          "description": "",
+          "labels": [],
+          "checkboxes": [],
+          "comments": []
+        },
         {
           "id": "64eea255-fd7c-4bc0-a5d3-aa2a246414f0",
           "listId": "5aed8c54-b737-4f72-a232-837b99930d2e",

@@ -18,7 +18,8 @@
     "prebuild": "node -e \"fs.rmSync('dist', { recursive: true, force: true }); fs.mkdirSync('./dist')\"",
     "build": "bookmarklet ./index.js ./dist/bookmarklet.js",
     "version": "npm run build && node -e \"fs.renameSync('./dist/bookmarklet.js', './release/bookmarklet.js')\"",
-    "release": "build",
+    "clean_release": "node -e \"fs.rmSync('release', { recursive: true, force: true }); fs.mkdirSync('./release')\"",
+    "release": "npm run clean_release && npm run version",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "devDependencies": {

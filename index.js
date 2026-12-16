@@ -1,16 +1,13 @@
-'use strict'
+(window.___firstFidsScriptRun) ||
 
-const cssStyleSheet = new CSSStyleSheet()
+  (function () {
+    'use strict'
+    window.___firstFidsScriptRun = true;
 
-cssStyleSheet.replaceSync(
-  `
-      @media (prefers-color-scheme: dark) {
-        html {
-          filter: invert(1) hue-rotate(180deg);
-          background-color: #fafafa;
-        }
-      }
+    const cssStyleSheet = new CSSStyleSheet()
 
+    cssStyleSheet.replaceSync(
+      `
       html.dark {
           filter: invert(1) hue-rotate(180deg);
           background-color: #fafafa;
@@ -23,7 +20,7 @@ cssStyleSheet.replaceSync(
       .Table_table__DMjFH.Table_table__DMjFH tr:hover td {
         background-color: skyblue;
         transition:
-          background-color 300ms linear,
+          background-color 300ms linear;
       }
 
       .Table_table__DMjFH.Table_table__DMjFH tr:hover td:first-child {
@@ -159,367 +156,375 @@ cssStyleSheet.replaceSync(
         background-color: #555555;
       }
     `
-);
+    );
 
-document.adoptedStyleSheets = [...document.adoptedStyleSheets, cssStyleSheet];
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, cssStyleSheet];
 
 
-const departureTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1].getElementsByTagName('Table')[0];
+    const departureTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[1].getElementsByTagName('Table')[0];
 
-const usAndCanadaFlightRegex = /FI[68]\d{2}/i;
+    const usAndCanadaFlightRegex = /^FI[68]\d{2}$/i;
 
-const zoneGates = {
-  zone2: (flight, gate) => usAndCanadaFlightRegex.test(flight) && /D2([1-3]|2b)$/i.test(gate),
-  zone3: (flight, gate) => usAndCanadaFlightRegex.test(flight) && /D3[1-9]$/i.test(gate),
-  zone4: (flight, gate) => usAndCanadaFlightRegex.test(flight) && /D2[4-9]$/i.test(gate),
-};
-
-const departureHeadersTh = departureTableElement.getElementsByTagName('th');
-const departureTableRowsEl = departureTableElement.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
-
-const timeUpdateDiv = document.getElementsByClassName('Fids_fids__time__scfQ8')[0];
-
-/**
- * Disclaimer Module
- */
-const disclaimerModule = {
-  addDisclaimer() {
-    const disclaimerDiv = document.createElement('div')
-    disclaimerDiv.classList.add('disclaimer')
-    const disclaimerSpan1 = document.createElement('span')
-    disclaimerSpan1.textContent = "Unofficial Version of"
-
-    const disclaimerSpan2 = document.createElement('span')
-    const linkFidsEl = document.createElement('a')
-    linkFidsEl.href = 'https://www.kefairport.is/fids'
-    linkFidsEl.target = '_blank'
-    linkFidsEl.textContent = "Keflavik Airport FIDs Departures↗"
-    linkFidsEl.title = 'Open the official Keflavik Airport Fids'
-    linkFidsEl.style.textDecoration = 'underline'
-    disclaimerSpan2.textContent = ' '
-    disclaimerSpan2.append(linkFidsEl);
-
-    disclaimerDiv.append(disclaimerSpan1, disclaimerSpan2);
-
-    timeUpdateDiv.after(disclaimerDiv)
-  }
-};
-
-/**
- * Zone Assignment module
- */
-const zoneAssignmentModule = {
-  zoneAssignmentInfo: {
-    zone1: [],
-    zone2: [],
-    zone3: [],
-    zone4: [],
-  },
-  addZoneAssignmentColumn() {
-    const afterColumnIndex = 10;
-
-    const zoneAlreadyAssigned = Array.from(departureHeadersTh).some(thEl => thEl.textContent === 'Assignment')
-    if (!zoneAlreadyAssigned) {
-      const selectedTh = document.createElement('th');
-      selectedTh.textContent = 'Assignment'
-      departureHeadersTh[afterColumnIndex].after(selectedTh)
-    }
-
-    const addNamesInUlElement = (assignement) => {
-      const ulEl = document.createElement('ul');
-      assignement.map(name => {
-        const liEl = document.createElement('li');
-        liEl.textContent = name;
-        return liEl;
-      }).forEach(nameLi => ulEl.append(nameLi));
-
-      return ulEl;
-    }
-
-    for (const row of departureTableRowsEl) {
-      const tdEl = document.createElement('td');
-      const columnsTd = row.getElementsByTagName('td');
-      const gate = columnsTd[10].textContent;
-
-      const flightNumber = columnsTd[0].flightNumber;
-
-      if (zoneGates.zone2(flightNumber, gate)) {
-        tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone2));
-      } else if (zoneGates.zone3(flightNumber, gate)) {
-        tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone3));
-      } else if (zoneGates.zone4(flightNumber, gate)) {
-        tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone4));
-      }
-
-      if (zoneAlreadyAssigned) {
-        columnsTd[afterColumnIndex + 1].remove();
-      }
-
-      columnsTd[afterColumnIndex].after(tdEl);
-    }
-  },
-  addZoneAssignmentButton() {
-    const zonePromptsCommon = (zoneNumber, currentValues) => {
-      const zoneInfo = prompt(`Please enter who is assigned to Zone ${zoneNumber} (Seperated by comma if many):`, currentValues)
-      if (zoneInfo === null || zoneInfo.trim() === ',' || zoneInfo.trim() === '') {
-        alert(`The value entered [${zoneInfo}] is invalid, please try again!`);
-        return null;
-      } else {
-        return zoneInfo.trim().split(',');
-      }
-    }
-
-    const zonePrompts = () => {
-      this.zoneAssignmentInfo.zone1 = zonePromptsCommon(1, this.zoneAssignmentInfo.zone1.join(','));
-      this.zoneAssignmentInfo.zone2 = zonePromptsCommon(2, this.zoneAssignmentInfo.zone2.join(','));
-      this.zoneAssignmentInfo.zone3 = zonePromptsCommon(3, this.zoneAssignmentInfo.zone3.join(','));
-      this.zoneAssignmentInfo.zone4 = zonePromptsCommon(4, this.zoneAssignmentInfo.zone4.join(','));
-
-      this.addZoneAssignmentColumn()
-    }
-
-    const zoneButton = document.createElement('button');
-    zoneButton.type = 'button';
-    zoneButton.textContent = 'Zone Assignment'
-    zoneButton.classList.add('zoneButton');
-    zoneButton.addEventListener('click', zonePrompts);
-
-    const zoneDiv = document.createElement('div');
-    zoneDiv.classList.add('zoneDiv');
-    zoneDiv.appendChild(zoneButton);
-
-    const disclaimerDiv = document.getElementsByClassName('disclaimer')[0];
-    disclaimerDiv.after(zoneDiv);
-
-    return true;
-  }
-};
-
-/**
- * Comment column module
- */
-const commentColumnModule = {
-  createCommentElement() {
-    const commentTd = document.createElement('td');
-    const textArea = document.createElement('textarea');
-    commentTd.appendChild(textArea);
-    return commentTd;
-  },
-  addCommentColumn() {
-    const columnTitleTh = document.createElement('th');
-    columnTitleTh.textContent = 'Comment'
-
-    departureHeadersTh[departureHeadersTh.length - 1].after(columnTitleTh)
-
-    for (const row of departureTableRowsEl) {
-      row.appendChild(this.createCommentElement())
-    }
-  }
-}
-
-/**
- * Selected Passenger Module
- */
-const selectedPassengerModule = {
-  createToggleEl() {
-    const labelTdEl = document.createElement('td');
-    const labelEl = document.createElement('label');
-    labelEl.classList.add('toggle')
-
-    const checkboxEl = document.createElement('input')
-    checkboxEl.type = 'checkbox'
-    checkboxEl.id = 'btnToggle'
-
-    labelEl.appendChild(checkboxEl);
-
-    const spanEl = document.createElement('span')
-    spanEl.classList.add('slider')
-    labelEl.appendChild(spanEl);
-
-    labelTdEl.appendChild(labelEl)
-
-    checkboxEl.onchange = function (event) {
-      if (event.target.checked) {
-        labelTdEl.parentElement.style.backgroundColor = 'navajowhite'
-      } else {
-        labelTdEl.parentElement.style.backgroundColor = 'transparent'
-      }
-    }
-
-    return labelTdEl;
-  },
-  addSelectedPassengerFlagColumn() {
-    const destinationColumnIndex = 4;
-    const selectedTh = document.createElement('th');
-    selectedTh.textContent = 'Has selected passengers?'
-    departureHeadersTh[destinationColumnIndex].after(selectedTh)
-
-    for (const row of departureTableRowsEl) {
-      const toggleEl = this.createToggleEl();
-      row.getElementsByTagName('td')[destinationColumnIndex].after(toggleEl);
-    }
-  }
-}
-
-/**
- * Flight filter module
- */
-const flightsFilterModule = {
-  filter() {
-    const arrivalTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[0];
-    arrivalTableElement.classList.add('undesiredElement');
-
-    const undesiredColumnIndex = [1, 2, 3, 9];
-
-    undesiredColumnIndex.forEach(i => departureHeadersTh[i].classList.add('undesiredElement'));
-
-    for (const row of departureTableRowsEl) {
-
-      const columnsTds = row.getElementsByTagName('td');
-      if (columnsTds.length === 0) {
-        continue;
-      }
-
-      const flightNumberTd = columnsTds[0]
-      const flightNumber = flightNumberTd.textContent
-
-      if (!usAndCanadaFlightRegex.test(flightNumber)) {
-        row.classList.add('undesiredElement')
-      } else {
-        row.style.backgroundColor = 'transparent'
-        flightNumberTd.flightNumber = flightNumber;
-        flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Current Flight Live Track ✈️ (If any)'> ${flightNumber} ↗️</a>`
-
-        undesiredColumnIndex.forEach(i => columnsTds[i].classList.add('undesiredElement'))
-      }
-    }
-  }
-}
-
-/**
- * Flights Statistic Module
- */
-const flightsStatisticModule = {
-  zoneFlightsCount: {
-    zone2: 0,
-    zone3: 0,
-    zone4: 0,
-  },
-
-  firstFlightSTD: '',
-  lastFlightSTD: '',
-  computeFlightsStatistics() {
-    for (const row of departureTableRowsEl) {
-      const columnsTds = row.getElementsByTagName('td');
-
-      const gate = columnsTds[10].textContent;
-      const flightNumber = columnsTds[0].flightNumber;
-
-      if (zoneGates.zone2(flightNumber, gate)) {
-        this.zoneFlightsCount.zone2++
-      } else if (zoneGates.zone3(flightNumber, gate)) {
-        this.zoneFlightsCount.zone3++
-      } else if (zoneGates.zone4(flightNumber, gate)) {
-        this.zoneFlightsCount.zone4++
-      }
-
-      if (usAndCanadaFlightRegex.test(flightNumber)) {
-        if (!this.firstFlightSTD) {
-          this.firstFlightSTD = columnsTds[6].textContent
-        } else if (this.firstFlightSTD > columnsTds[6].textContent) {
-          this.firstFlightSTD = columnsTds[6].textContent;
-        }
-
-        if (!this.lastFlightSTD) {
-          this.lastFlightSTD = columnsTds[6].textContent
-        } else if (this.lastFlightSTD < columnsTds[6].textContent) {
-          this.lastFlightSTD = columnsTds[6].textContent;
-        }
-      }
-    }
-  },
-  addFlightsStatistics() {
-    this.computeFlightsStatistics()
-    const departureCaptionEl = departureTableElement.getElementsByTagName('caption')[0];
-
-    const flightsStatisticSpan = document.createElement('span');
-    flightsStatisticSpan.classList.add('flightsStatistic');
-    flightsStatisticSpan.innerHTML = ` ──── 🕒 •<span class='zone'>First STD:</span> ${this.firstFlightSTD} | •<span class='zone'>Last STD:</span> ${this.lastFlightSTD} ──📍•<span class='zone'>Zone 2:</span> ${this.zoneFlightsCount.zone2} flights | •<span class='zone'>Zone 3:</span> ${this.zoneFlightsCount.zone3} flights | •<span class='zone'>Zone 4:</span> ${this.zoneFlightsCount.zone4} flights`
-
-    departureCaptionEl.textContent = 'US/Canada Departures'
-    departureCaptionEl.appendChild(flightsStatisticSpan);
-  }
-}
-
-const darkMode = {
-  setup() {
-    const modeContainerDiv = document.createElement('div')
-    modeContainerDiv.classList.add('modeContainerDiv')
-    const modeButton = document.createElement('button');
-    modeButton.classList.add('darkModeButton');
-    modeButton.textContent = '☀';
-    modeButton.title = 'Switch to dark mode';
-
-
-    modeButton.addEventListener('click', function () {
-      document.getElementsByTagName('html')[0].classList.toggle('dark');
-      modeButton.textContent = (modeButton.textContent === '⛭' ? '☀' : '⛭');
-      modeButton.title = `Switch to ${modeButton.textContent === '⛭' ? 'light' : 'dark'} mode`;
-    })
-
-    modeContainerDiv.appendChild(modeButton);
-    timeUpdateDiv.after(modeContainerDiv)
-  }
-}
-
-const allGatesClosedNotificationModule = {
-  observeFlightsDataRequest() {
-    const isUsCanadaFlightClosed = (allFlights) => {
-      const isoTodayDate = new Date().toISOString().slice(0, 10);
-      const gateClosedStatus = new Set(['BDC', 'ATD', 'OFF']);
-      return allFlights.value
-        .filter(flight =>
-          usAndCanadaFlightRegex.test(flight) &&
-          new Date(flight.ActualDateTime).toISOString().slice(0, 10) === isoTodayDate)
-        .every(flight =>
-          gateClosedStatus.has(flight.FlightStatus?.toUpperCase())
-        )
-    }
-
-    let closedGatesNotified = false;
-
-    const originalFetch = window.fetch;
-
-    window.fetch = async function (...args) {
-      const response = await originalFetch.apply(this, args);
-
-      const uri = args[0];
-      if (uri?.trim()?.toLowerCase()?.startsWith('/api/sourcedata')) {
-        const clonedFlightDataResponse = response.clone();
-
-        clonedFlightDataResponse.json().then(flights => isUsCanadaFlightClosed(flights))
-          .then(isAllGatesClosed => {
-            if (!closedGatesNotified) {
-              if (isAllGatesClosed) {
-                closedGatesNotified = true;
-                alert(`${new Date().toLocaleTimeString()}: All today US🇺🇸/CANADA🇨🇦 flights are Closed/Departed 🔒`);
-              } else {
-                console.log('Some or All US/CANADA flighs are not open yet or still open, sorry you have to wait!!!!!')
-              }
-            }
-          });
-      }
-
-      return response;
+    const zoneGates = {
+      zone2: (flight, gate) => usAndCanadaFlightRegex.test(flight?.trim()) && /D2([1-3]|2b)$/i.test(gate),
+      zone3: (flight, gate) => usAndCanadaFlightRegex.test(flight?.trim()) && /D3[1-9]$/i.test(gate),
+      zone4: (flight, gate) => usAndCanadaFlightRegex.test(flight?.trim()) && /D2[4-9]$/i.test(gate),
     };
-  },
-}
 
-disclaimerModule.addDisclaimer();
-zoneAssignmentModule.addZoneAssignmentButton();
-commentColumnModule.addCommentColumn();
-selectedPassengerModule.addSelectedPassengerFlagColumn();
-flightsFilterModule.filter();
-flightsStatisticModule.addFlightsStatistics();
-darkMode.setup();
-allGatesClosedNotificationModule.observeFlightsDataRequest();
+    const departureHeadersTh = departureTableElement.getElementsByTagName('th');
+    const departureTableRowsEl = departureTableElement.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+    const timeUpdateDiv = document.getElementsByClassName('Fids_fids__time__scfQ8')[0];
+
+    /**
+     * Disclaimer Module
+     */
+    const disclaimerModule = {
+      addDisclaimer() {
+        const disclaimerDiv = document.createElement('div')
+        disclaimerDiv.classList.add('disclaimer')
+        const disclaimerSpan1 = document.createElement('span')
+        disclaimerSpan1.textContent = "Unofficial Version of"
+
+        const disclaimerSpan2 = document.createElement('span')
+        const linkFidsEl = document.createElement('a')
+        linkFidsEl.href = 'https://www.kefairport.is/fids'
+        linkFidsEl.target = '_blank'
+        linkFidsEl.textContent = "Keflavik Airport FIDs Departures↗"
+        linkFidsEl.title = 'Open the official Keflavik Airport Fids'
+        linkFidsEl.style.textDecoration = 'underline'
+        disclaimerSpan2.textContent = ' '
+        disclaimerSpan2.append(linkFidsEl);
+
+        disclaimerDiv.append(disclaimerSpan1, disclaimerSpan2);
+
+        timeUpdateDiv.after(disclaimerDiv)
+      }
+    };
+
+    /**
+     * Zone Assignment module
+     */
+    const zoneAssignmentModule = {
+      zoneAssignmentInfo: {
+        zone1: [],
+        zone2: [],
+        zone3: [],
+        zone4: [],
+      },
+      addZoneAssignmentColumn() {
+        const afterColumnIndex = 10;
+
+        const zoneAlreadyAssigned = Array.from(departureHeadersTh).some(thEl => thEl.textContent === 'Assignment')
+        if (!zoneAlreadyAssigned) {
+          const selectedTh = document.createElement('th');
+          selectedTh.textContent = 'Assignment'
+          departureHeadersTh[afterColumnIndex].after(selectedTh)
+        }
+
+        const addNamesInUlElement = (assignement) => {
+          const ulEl = document.createElement('ul');
+          assignement.map(name => {
+            const liEl = document.createElement('li');
+            liEl.textContent = name;
+            return liEl;
+          }).forEach(nameLi => ulEl.append(nameLi));
+
+          return ulEl;
+        }
+
+        for (const row of departureTableRowsEl) {
+          const tdEl = document.createElement('td');
+          const columnsTd = row.getElementsByTagName('td');
+          const gate = columnsTd[10].textContent;
+
+          const flightNumber = columnsTd[0]['data-flight-number'];
+
+          if (zoneGates.zone2(flightNumber, gate)) {
+            tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone2));
+          } else if (zoneGates.zone3(flightNumber, gate)) {
+            tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone3));
+          } else if (zoneGates.zone4(flightNumber, gate)) {
+            tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone4));
+          }
+
+          if (zoneAlreadyAssigned) {
+            columnsTd[afterColumnIndex + 1].remove();
+          }
+
+          columnsTd[afterColumnIndex].after(tdEl);
+        }
+      },
+      addZoneAssignmentButton() {
+        const zonePromptsCommon = (zoneNumber, currentValues) => {
+          const zoneInfo = prompt(`Please enter who is assigned to Zone ${zoneNumber} (Seperated by comma if many):`, currentValues)
+          if (zoneInfo === null || zoneInfo.trim() === ',' || zoneInfo.trim() === '') {
+            alert(`The value entered [${zoneInfo}] is invalid, please try again!`);
+            return null;
+          } else {
+            return zoneInfo.split(',').map(info => info.trim());
+          }
+        }
+
+        const zonePrompts = () => {
+          this.zoneAssignmentInfo.zone1 = zonePromptsCommon(1, this.zoneAssignmentInfo.zone1.join(','));
+          this.zoneAssignmentInfo.zone2 = zonePromptsCommon(2, this.zoneAssignmentInfo.zone2.join(','));
+          this.zoneAssignmentInfo.zone3 = zonePromptsCommon(3, this.zoneAssignmentInfo.zone3.join(','));
+          this.zoneAssignmentInfo.zone4 = zonePromptsCommon(4, this.zoneAssignmentInfo.zone4.join(','));
+
+          this.addZoneAssignmentColumn()
+        }
+
+        const zoneButton = document.createElement('button');
+        zoneButton.type = 'button';
+        zoneButton.textContent = 'Zone Assignment'
+        zoneButton.classList.add('zoneButton');
+        zoneButton.addEventListener('click', zonePrompts);
+
+        const zoneDiv = document.createElement('div');
+        zoneDiv.classList.add('zoneDiv');
+        zoneDiv.appendChild(zoneButton);
+
+        const disclaimerDiv = document.getElementsByClassName('disclaimer')[0];
+        disclaimerDiv.after(zoneDiv);
+
+        return true;
+      }
+    };
+
+    /**
+     * Comment column module
+     */
+    const commentColumnModule = {
+      createCommentElement() {
+        const commentTd = document.createElement('td');
+        const textArea = document.createElement('textarea');
+        commentTd.appendChild(textArea);
+        return commentTd;
+      },
+      addCommentColumn() {
+        const columnTitleTh = document.createElement('th');
+        columnTitleTh.textContent = 'Comment'
+
+        departureHeadersTh[departureHeadersTh.length - 1].after(columnTitleTh)
+
+        for (const row of departureTableRowsEl) {
+          row.appendChild(this.createCommentElement())
+        }
+      }
+    }
+
+    /**
+     * Selected Passenger Module
+     */
+    const selectedPassengerModule = {
+      createToggleEl(flightNumber) {
+        const labelTdEl = document.createElement('td');
+        const labelEl = document.createElement('label');
+        labelEl.classList.add('toggle')
+
+        const checkboxEl = document.createElement('input')
+        checkboxEl.type = 'checkbox'
+        checkboxEl.id = `btnToggle_${flightNumber}`
+
+        labelEl.appendChild(checkboxEl);
+
+        const spanEl = document.createElement('span')
+        spanEl.classList.add('slider')
+        labelEl.appendChild(spanEl);
+
+        labelTdEl.appendChild(labelEl)
+
+        checkboxEl.onchange = function (event) {
+          if (event.target.checked) {
+            labelTdEl.parentElement.style.backgroundColor = 'navajowhite'
+          } else {
+            labelTdEl.parentElement.style.backgroundColor = 'transparent'
+          }
+        }
+
+        return labelTdEl;
+      },
+      addSelectedPassengerFlagColumn() {
+        const destinationColumnIndex = 4;
+        const selectedTh = document.createElement('th');
+        selectedTh.textContent = 'Has selected passengers?'
+        departureHeadersTh[destinationColumnIndex].after(selectedTh)
+
+        for (const row of departureTableRowsEl) {
+          const flightNumber = row.getElementsByTagName('td')[0].textContent
+          const toggleEl = this.createToggleEl(flightNumber);
+          row.getElementsByTagName('td')[destinationColumnIndex].after(toggleEl);
+        }
+      }
+    }
+
+    /**
+     * Flight filter module
+     */
+    const flightsFilterModule = {
+      filter() {
+        const arrivalTableElement = document.getElementsByClassName('Fids_fids__table__0Y2_e')[0];
+        arrivalTableElement.classList.add('undesiredElement');
+
+        const undesiredColumnIndex = [1, 2, 3, 9];
+
+        undesiredColumnIndex.forEach(i => departureHeadersTh[i].classList.add('undesiredElement'));
+
+        for (const row of departureTableRowsEl) {
+
+          const columnsTds = row.getElementsByTagName('td');
+          if (columnsTds.length === 0) {
+            continue;
+          }
+
+          const flightNumberTd = columnsTds[0]
+          const flightNumber = flightNumberTd.textContent?.trim()
+
+          if (!usAndCanadaFlightRegex.test(flightNumber)) {
+            row.classList.add('undesiredElement')
+          } else {
+            row.style.backgroundColor = 'transparent'
+            flightNumberTd['data-flight-number'] = flightNumber;
+            flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Current Flight Live Track ✈️ (If any)'> ${flightNumber} ↗️</a>`
+
+            undesiredColumnIndex.forEach(i => columnsTds[i].classList.add('undesiredElement'))
+          }
+        }
+      }
+    }
+
+    /**
+     * Flights Statistic Module
+     */
+    const flightsStatisticModule = {
+      zoneFlightsCount: {
+        zone2: 0,
+        zone3: 0,
+        zone4: 0,
+      },
+
+      firstFlightSTD: '',
+      lastFlightSTD: '',
+      computeFlightsStatistics() {
+        for (const row of departureTableRowsEl) {
+          const columnsTds = row.getElementsByTagName('td');
+
+          const gate = columnsTds[10].textContent;
+          const flightNumber = columnsTds[0]['data-flight-number']?.trim();
+
+          if (zoneGates.zone2(flightNumber, gate)) {
+            this.zoneFlightsCount.zone2++
+          } else if (zoneGates.zone3(flightNumber, gate)) {
+            this.zoneFlightsCount.zone3++
+          } else if (zoneGates.zone4(flightNumber, gate)) {
+            this.zoneFlightsCount.zone4++
+          }
+
+          if (usAndCanadaFlightRegex.test(flightNumber)) {
+            if (!this.firstFlightSTD) {
+              this.firstFlightSTD = columnsTds[6].textContent
+            } else if (this.firstFlightSTD > columnsTds[6].textContent) {
+              this.firstFlightSTD = columnsTds[6].textContent;
+            }
+
+            if (!this.lastFlightSTD) {
+              this.lastFlightSTD = columnsTds[6].textContent
+            } else if (this.lastFlightSTD < columnsTds[6].textContent) {
+              this.lastFlightSTD = columnsTds[6].textContent;
+            }
+          }
+        }
+      },
+      addFlightsStatistics() {
+        this.computeFlightsStatistics()
+        const departureCaptionEl = departureTableElement.getElementsByTagName('caption')[0];
+
+        const flightsStatisticSpan = document.createElement('span');
+        flightsStatisticSpan.classList.add('flightsStatistic');
+        flightsStatisticSpan.innerHTML = ` ──── 🕒 •<span class='zone'>First STD:</span> ${this.firstFlightSTD} | •<span class='zone'>Last STD:</span> ${this.lastFlightSTD} ──📍•<span class='zone'>Zone 2:</span> ${this.zoneFlightsCount.zone2} flights | •<span class='zone'>Zone 3:</span> ${this.zoneFlightsCount.zone3} flights | •<span class='zone'>Zone 4:</span> ${this.zoneFlightsCount.zone4} flights`
+
+        departureCaptionEl.textContent = 'US/Canada Departure flights only'
+        departureCaptionEl.appendChild(flightsStatisticSpan);
+      }
+    }
+
+    const darkMode = {
+      setup() {
+        const modeContainerDiv = document.createElement('div')
+        modeContainerDiv.classList.add('modeContainerDiv')
+        const modeButton = document.createElement('button');
+        modeButton.type = 'button'
+        modeButton.classList.add('darkModeButton');
+        modeButton.textContent = '☀';
+        modeButton.title = 'Switch to dark mode';
+
+
+        modeButton.addEventListener('click', function () {
+          const isDarkMode = document.getElementsByTagName('html')[0].classList.toggle('dark');
+          modeButton.textContent = (isDarkMode ? '⛭' : '☀');
+          modeButton.title = `Switch to ${isDarkMode ? 'light' : 'dark'} mode`;
+        })
+
+        modeContainerDiv.appendChild(modeButton);
+        timeUpdateDiv.after(modeContainerDiv)
+      }
+    }
+
+    const allGatesClosedNotificationModule = {
+      observeFlightsDataRequest() {
+        const isUsCanadaFlightClosed = (allFlights) => {
+          const isoTodayDate = new Date().toISOString().slice(0, 10);
+          const gateClosedStatus = new Set(['BDC', 'ATD', 'OFF']);
+          return allFlights.value
+            .filter(flight => {
+              const flightNumber = `${flight.AirlineIATA}${flight.FlightNumber}`?.trim()
+              return flight.DepartureArrivalType === 'D' &&
+                usAndCanadaFlightRegex.test(flightNumber) &&
+                new Date(flight.ScheduledDateTime).toISOString().slice(0, 10) === isoTodayDate
+            })
+            .some(flight =>
+              !(gateClosedStatus.has(flight.FlightStatus?.toUpperCase()))
+            )
+        }
+
+
+        let closedGatesNotified = false;
+
+        const originalFetch = window.fetch;
+
+        window.fetch = async function (...args) {
+          const response = await originalFetch.apply(this, args);
+
+          const uri = args[0];
+          if (typeof uri === 'string' && uri?.trim()?.toLowerCase()?.startsWith('/api/sourcedata') && response.ok) {
+            const clonedFlightDataResponse = response.clone();
+
+            clonedFlightDataResponse.json().then(flights => isUsCanadaFlightClosed(flights))
+              .then(isAllGatesClosed => {
+                if (!closedGatesNotified) {
+                  if (isAllGatesClosed) {
+                    closedGatesNotified = true;
+                    alert(`${new Date().toLocaleTimeString()}: All today US🇺🇸/CANADA🇨🇦 flights are Closed/Departed 🔒`);
+                  } else {
+                    console.log('Some or All US/CANADA flighs are not open yet or still open, sorry you have to wait!!!!!')
+                  }
+                }
+              }).catch(err => console.log(`Error while intercepting [${uri}]:`, err));
+          }
+
+          return response;
+        };
+      },
+    }
+
+    disclaimerModule.addDisclaimer();
+
+    commentColumnModule.addCommentColumn();
+    selectedPassengerModule.addSelectedPassengerFlagColumn();
+    flightsFilterModule.filter();
+    zoneAssignmentModule.addZoneAssignmentButton();
+    flightsStatisticModule.addFlightsStatistics();
+    darkMode.setup();
+    allGatesClosedNotificationModule.observeFlightsDataRequest();
+  })()
