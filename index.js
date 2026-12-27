@@ -190,6 +190,7 @@
         const linkFidsEl = document.createElement('a')
         linkFidsEl.href = 'https://www.kefairport.is/fids'
         linkFidsEl.target = '_blank'
+        linkFidsEl.rel = 'noopener noreferrer'
         linkFidsEl.textContent = "Keflavik Airport FIDs Departures↗"
         linkFidsEl.title = 'Open the official Keflavik Airport Fids'
         linkFidsEl.style.textDecoration = 'underline'
@@ -222,9 +223,9 @@
           departureHeadersTh[afterColumnIndex].after(selectedTh)
         }
 
-        const addNamesInUlElement = (assignement) => {
+        const addNamesInUlElement = (assignment) => {
           const ulEl = document.createElement('ul');
-          assignement.map(name => {
+          assignment.map(name => {
             const liEl = document.createElement('li');
             liEl.textContent = name;
             return liEl;
@@ -236,9 +237,14 @@
         for (const row of departureTableRowsEl) {
           const tdEl = document.createElement('td');
           const columnsTd = row.getElementsByTagName('td');
+
+          if (columnsTd.length === 0) {
+            throw new Error("columnsTd should not be empty!")
+          }
+
           const gate = columnsTd[10].textContent;
 
-          const flightNumber = columnsTd[0]['data-flight-number'];
+          const flightNumber = columnsTd[0].dataset.flightNumber;
 
           if (zoneGates.zone2(flightNumber, gate)) {
             tdEl.appendChild(addNamesInUlElement(this.zoneAssignmentInfo.zone2));
@@ -257,12 +263,12 @@
       },
       addZoneAssignmentButton() {
         const zonePromptsCommon = (zoneNumber, currentValues) => {
-          const zoneInfo = prompt(`Please enter who is assigned to Zone ${zoneNumber} (Seperated by comma if many):`, currentValues)
+          const zoneInfo = prompt(`Please enter who is assigned to Zone ${zoneNumber} (Separated by comma if many):`, currentValues)
           if (zoneInfo === null || zoneInfo.trim() === ',' || zoneInfo.trim() === '') {
             alert(`The value entered [${zoneInfo}] is invalid, please try again!`);
             return null;
           } else {
-            return zoneInfo.split(',').map(info => info.trim());
+            return zoneInfo.split(',').filter(Boolean).map(info => info.trim());
           }
         }
 
@@ -287,8 +293,6 @@
 
         const disclaimerDiv = document.getElementsByClassName('disclaimer')[0];
         disclaimerDiv.after(zoneDiv);
-
-        return true;
       }
     };
 
@@ -325,7 +329,6 @@
 
         const checkboxEl = document.createElement('input')
         checkboxEl.type = 'checkbox'
-        checkboxEl.id = `btnToggle_${flightNumber}`
 
         labelEl.appendChild(checkboxEl);
 
@@ -352,7 +355,7 @@
         departureHeadersTh[destinationColumnIndex].after(selectedTh)
 
         for (const row of departureTableRowsEl) {
-          const flightNumber = row.getElementsByTagName('td')[0].textContent
+          const flightNumber = row.getElementsByTagName('td')[0].textContent;
           const toggleEl = this.createToggleEl(flightNumber);
           row.getElementsByTagName('td')[destinationColumnIndex].after(toggleEl);
         }
@@ -385,8 +388,8 @@
             row.classList.add('undesiredElement')
           } else {
             row.style.backgroundColor = 'transparent'
-            flightNumberTd['data-flight-number'] = flightNumber;
-            flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Current Flight Live Track ✈️ (If any)'> ${flightNumber} ↗️</a>`
+            flightNumberTd.dataset.flightNumber = flightNumber;
+            flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Current Flight Live Track ✈️ (If any)' rel='noopener noreferrer'> ${flightNumber} ↗️</a>`
 
             undesiredColumnIndex.forEach(i => columnsTds[i].classList.add('undesiredElement'))
           }
@@ -411,7 +414,7 @@
           const columnsTds = row.getElementsByTagName('td');
 
           const gate = columnsTds[10].textContent;
-          const flightNumber = columnsTds[0]['data-flight-number']?.trim();
+          const flightNumber = columnsTds[0].dataset.flightNumber?.trim();
 
           if (zoneGates.zone2(flightNumber, gate)) {
             this.zoneFlightsCount.zone2++
@@ -476,18 +479,17 @@
         const isUsCanadaFlightClosed = (allFlights) => {
           const isoTodayDate = new Date().toISOString().slice(0, 10);
           const gateClosedStatus = new Set(['BDC', 'ATD', 'OFF']);
-          return allFlights.value
+
+          const usCanadaTodayFlights = allFlights.value
             .filter(flight => {
               const flightNumber = `${flight.AirlineIATA}${flight.FlightNumber}`?.trim()
               return flight.DepartureArrivalType === 'D' &&
                 usAndCanadaFlightRegex.test(flightNumber) &&
                 new Date(flight.ScheduledDateTime).toISOString().slice(0, 10) === isoTodayDate
-            })
-            .some(flight =>
-              !(gateClosedStatus.has(flight.FlightStatus?.toUpperCase()))
-            )
+            });
+          return usCanadaTodayFlights.length > 0 &&
+            usCanadaTodayFlights.every(flight => gateClosedStatus.has(flight.FlightStatus?.toUpperCase()));
         }
-
 
         let closedGatesNotified = false;
 
@@ -507,7 +509,7 @@
                     closedGatesNotified = true;
                     alert(`${new Date().toLocaleTimeString()}: All today US🇺🇸/CANADA🇨🇦 flights are Closed/Departed 🔒`);
                   } else {
-                    console.log('Some or All US/CANADA flighs are not open yet or still open, sorry you have to wait!!!!!')
+                    console.log('Some or All US/CANADA flights are not open yet or still open, sorry you have to wait!!!!!')
                   }
                 }
               }).catch(err => console.log(`Error while intercepting [${uri}]:`, err));
