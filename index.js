@@ -155,6 +155,12 @@
         box-shadow: 0 0 0 0 transparent;
         background-color: #555555;
       }
+
+      #liveHref {
+        margin-left: 5px;
+        -webkit-text-stroke: 2px orange;
+        font-size: 13px;
+      }
     `
     );
 
@@ -375,7 +381,6 @@
         undesiredColumnIndex.forEach(i => departureHeadersTh[i].classList.add('undesiredElement'));
 
         for (const row of departureTableRowsEl) {
-
           const columnsTds = row.getElementsByTagName('td');
           if (columnsTds.length === 0) {
             continue;
@@ -389,7 +394,7 @@
           } else {
             row.style.backgroundColor = 'transparent'
             flightNumberTd.dataset.flightNumber = flightNumber;
-            flightNumberTd.innerHTML = `<a href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Current Flight Live Track ✈️ (If any)' rel='noopener noreferrer'> ${flightNumber} ↗️</a>`
+            flightNumberTd.innerHTML = `${flightNumber} <a id='liveHref' href='https://www.flightradar24.com/${flightNumber}' target="_blank" title='Flight Live Track ✈️ (If departed)' rel='noopener noreferrer'>LIVE ✈︎ </a>`
 
             undesiredColumnIndex.forEach(i => columnsTds[i].classList.add('undesiredElement'))
           }
@@ -491,6 +496,17 @@
             usCanadaTodayFlights.every(flight => gateClosedStatus.has(flight.FlightStatus?.toUpperCase()));
         }
 
+        const notifyClosedGates = (flights) => {
+          if (!closedGatesNotified) {
+            if (isUsCanadaFlightClosed(flights)) {
+              closedGatesNotified = true;
+              alert(`${new Date().toLocaleTimeString()}: All today US🇺🇸/CANADA🇨🇦 flights are Closed/Departed 🔒`);
+            } else {
+              console.log('Some or All US/CANADA flights are not open yet or still open, sorry you have to wait!!!!!')
+            }
+          }
+        }
+
         let closedGatesNotified = false;
 
         const originalFetch = window.fetch;
@@ -502,17 +518,9 @@
           if (typeof uri === 'string' && uri?.trim()?.toLowerCase()?.startsWith('/api/sourcedata') && response.ok) {
             const clonedFlightDataResponse = response.clone();
 
-            clonedFlightDataResponse.json().then(flights => isUsCanadaFlightClosed(flights))
-              .then(isAllGatesClosed => {
-                if (!closedGatesNotified) {
-                  if (isAllGatesClosed) {
-                    closedGatesNotified = true;
-                    alert(`${new Date().toLocaleTimeString()}: All today US🇺🇸/CANADA🇨🇦 flights are Closed/Departed 🔒`);
-                  } else {
-                    console.log('Some or All US/CANADA flights are not open yet or still open, sorry you have to wait!!!!!')
-                  }
-                }
-              }).catch(err => console.log(`Error while intercepting [${uri}]:`, err));
+            clonedFlightDataResponse.json().then(flights => {
+              notifyClosedGates(flights);
+            }).catch(err => console.log(`Error while intercepting [${uri}]:`, err));
           }
 
           return response;
